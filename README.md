@@ -36,6 +36,34 @@ of a macrostate. It asks when typical systems spend most of their time in equili
 and how the ideal-gas entropy and adiabatic comparison of Topic 1 emerge in the
 thermodynamic limit. [Six-part outline and references](docs/research-overview.md#classical-statistical-mechanics)
 
+### 7. Quantum mechanics (Sakurai 2.0)
+
+Starting from the qubit prototype, the program develops states, observables, Born
+probabilities, and unitary dynamics for finite systems. It then follows Sakurai and
+Napolitano through angular momentum and symmetry, approximation methods, scattering,
+identical particles, and relativistic wave equations. [Provisional plan (#200)](https://github.com/x-oai/ProjectAinos/issues/200)
+
+### 8. Quantum field theory (Weinberg 2.0)
+
+The program begins with the Wightman axioms and follows Weinberg's three volumes
+through scattering and renormalization, gauge and effective field theories, and
+supersymmetry. The constructive program then studies regulated models, continuum
+limits, and Osterwalder–Schrader reconstruction. [Provisional plan (#46)](https://github.com/x-oai/ProjectAinos/issues/46)
+
+### 9. Quantum statistical mechanics (Tasaki 2.0)
+
+This topic combines the ensemble questions of Topic 6 with the quantum dynamics of
+Topic 7. It starts with finite energy shells and studies equilibrium typicality
+and the dynamical conditions for thermalization. Local equivalence of ensembles
+and thermodynamic limits connect these questions to Topic 1. [Provisional plan (#201)](https://github.com/x-oai/ProjectAinos/issues/201)
+
+### 10. Quantum information (Nielsen-Chuang 2.0)
+
+This topic uses the finite quantum systems of Topic 7 to give circuits, measurements,
+and noisy channels a common mathematical semantics. It develops quantum algorithms,
+communication protocols, and error correction. Quantum entropy and distinguishability
+also give tools for comparing subsystem states in Topic 9. [Provisional plan (#202)](https://github.com/x-oai/ProjectAinos/issues/202)
+
 ## Further reading
 
 - [Research overview and references](docs/research-overview.md) gives the field-theory results by subject and links to the individual proofs.
@@ -60,6 +88,21 @@ Landau and Lifshitz's *The Classical Theory of Fields*, Volume 2 of the
 *Course of Theoretical Physics*, 4th revised English edition.
 [Publisher's catalogue](https://shop.elsevier.com/books/the-classical-theory-of-fields/landau/978-0-08-025072-4) ·
 [Chapter correspondence](docs/landau-lifshitz.md#special-relativity)
+
+Topic 7 follows J. J. Sakurai and Jim Napolitano, *Modern Quantum Mechanics*,
+3rd edition. [Textbook](https://doi.org/10.1017/9781108587280)
+
+Topic 8 follows Steven Weinberg, *The Quantum Theory of Fields*, Volumes I–III.
+[I. Foundations](https://www.cambridge.org/core/books/quantum-theory-of-fields/22986119910BF6A2EFE42684801A3BDF) ·
+[II. Modern Applications](https://www.cambridge.org/core/books/quantum-theory-of-fields/0E0C89894938BE38EE0BCCDB1BC857E5) ·
+[III. Supersymmetry](https://www.cambridge.org/core/books/quantum-theory-of-fields/BF857EF8D16BC77134395EA8FB22D5CE)
+
+Topic 9 draws on Hal Tasaki's work on equilibrium typicality and thermalization.
+[Revised §4.1 of *Statistical Mechanics I*](https://haltasaki.github.io/books/SM/section41.html) ·
+[Equilibrium typicality and thermalization](https://arxiv.org/abs/1507.06479)
+
+Topic 10 follows Michael A. Nielsen and Isaac L. Chuang, *Quantum Computation
+and Quantum Information*, 10th anniversary edition. [Textbook](https://doi.org/10.1017/CBO9780511976667)
 
 ## License
 

@@ -267,7 +267,7 @@ For complementary background on equilibrium typicality, see
 For phase volume, ensembles, and the ideal gas, see
 [Landau and Lifshitz, *Statistical Physics*, Vol. 5, Part 1, Chs. I and III–IV](https://shop.elsevier.com/books/course-of-theoretical-physics/landau/978-0-08-023039-9).
 
-The order of topics after 6 is yet to be determined.
+The research plan continues with [Topics 7–10](../README.md#7-quantum-mechanics-sakurai-20).
 
 ## Shared smooth algebra and geometry
 

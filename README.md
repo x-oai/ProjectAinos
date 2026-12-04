@@ -8,6 +8,14 @@ P⊗AI is pronounced `poai`.
 Taking Hilbert's sixth problem as its starting point, it aims to formalize the whole of theoretical physics in Lean 4.
 The proof library makes each theory's assumptions explicit and connects its results to other theories through special cases and limits.
 
+## v0.1 milestone
+
+v0.1 is a first pass through Topics 1–10, ending with quantum information.
+It builds on the existing work in Topics 1–5 and calls for core definitions
+and representative results checked in Lean for each of Topics 6–10. The topic
+plans record the remaining proof obligations. Full textbook coverage and the
+advanced targets in each plan belong to later milestones.
+
 ## Table of Contents
 
 ### 1. Thermodynamics (Lieb–Yngvason 2.0)

@@ -39,10 +39,17 @@ hypotheses and scope of the result for each textbook section.
 
 ### 6. Classical statistical mechanics (Goldstein–Lebowitz 2.0)
 
-The next research program starts with Hamiltonian phase volume and the Boltzmann entropy
-of a macrostate. It asks when typical systems spend most of their time in equilibrium
-and how the ideal-gas entropy and adiabatic comparison of Topic 1 emerge in the
-thermodynamic limit. [Six-part outline and references](docs/research-overview.md#classical-statistical-mechanics)
+The program starts with Hamiltonian phase volume and the Boltzmann entropy of a
+macrostate. It asks when typical systems spend most of their time in equilibrium and how
+the ideal-gas entropy and adiabatic comparison of Topic 1 emerge in the thermodynamic
+limit. For v0.1 the Lean library proves the six core statements of the plan for finite
+systems. They are the microcanonical measure and its invariance, and the Boltzmann entropy
+with additivity for independent systems. They include equilibrium dominance in a divided
+box, equilibrium residence without ergodicity, and the conditional H-theorem. The sixth is
+the invariance of the Gibbs entropy. Finite models show what phase-volume invariance does
+not give: relaxation from every state, monotone Boltzmann entropy, or a changing Gibbs
+entropy. [Guide and v0.1 ledger](docs/statistical-mechanics.md#ledger) ·
+[Six-part outline and references](docs/research-overview.md#classical-statistical-mechanics)
 
 ### 7. Quantum mechanics (Sakurai 2.0)
 

@@ -32,6 +32,8 @@
 - [Shared algebra: C∞-rings and smooth operations](smooth-algebra.md)
 - [Shared variational foundation: first variation and Euler–Lagrange equations](variational.md)
 - [Shared variational formalization notes](variational-notes.md)
+- [Classical statistical mechanics: guide, proof map and v0.1 ledger](statistical-mechanics.md)
+- [Classical statistical mechanics formalization notes](statistical-mechanics-notes.md)
 - [Quantum mechanics: qubit comparison prototype](quantum-mechanics-prototype.md)
 - [Quantum field theory: scalar smeared-field prototype](quantum-field-theory-prototype.md)
 - [Building the HTML handbook and Lean API reference](build.md)

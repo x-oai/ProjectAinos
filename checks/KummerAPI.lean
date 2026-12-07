@@ -25,9 +25,29 @@ example (a b z : ℂ) : HasDerivAt (M a b)
     (Gamma b*(a*regularizedHGFun {a+1} {b+1} z)) z :=
   hasDerivAt_M a b z
 
+example (a b z : ℂ) : HasDerivAt (regularizedHGFun {a} {b})
+    (a*regularizedHGFun {a+1} {b+1} z) z :=
+  hasDerivAt_regularized a b z
+
+example (a b z : ℂ) :
+    z*deriv (deriv (regularizedHGFun {a} {b})) z+(b-z)*deriv (regularizedHGFun {a} {b}) z =
+      a*regularizedHGFun {a} {b} z :=
+  regularized_equation a b z
+
 example (a b z : ℂ) :
     z*deriv (deriv (M a b)) z+(b-z)*deriv (M a b) z = a*M a b z :=
   equation a b z
+
+/- At the pole `a = 1, b = 0`, `M` vanishes while the regularized solution has linear
+coefficient `1`, so only the regularized equation constrains a nonzero solution. -/
+example (z : ℂ) : M 1 0 z = 0 := M_one_zero z
+
+example : regularizedHGFunCoeff {(1 : ℂ)} {(0 : ℂ)} 1 = 1 ∧
+    HasDerivAt (regularizedHGFun {(1 : ℂ)} {(0 : ℂ)}) 1 0 :=
+  regularized_one_zero
+
+example : regularizedHGFun {(1 : ℂ)} {(0 : ℂ)} ≠ 0 := fun h =>
+  one_ne_zero (regularized_one_zero.2.unique (by rw [h]; exact hasDerivAt_const 0 0))
 
 example (n : ℕ) (α z : ℂ) (hb : ∀ m : ℕ, α+1 ≠ -m) :
     (laguerre n α).eval z = (ascPochhammer ℂ n).eval (α+1)/(n !) * M (-n) (α+1) z :=

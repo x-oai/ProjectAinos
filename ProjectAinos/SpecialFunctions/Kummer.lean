@@ -12,9 +12,12 @@ import Mathlib.Tactic
 /-! # Kummer's confluent hypergeometric function
 
 The regularized series is entire in its argument and obeys the differential equation
-even at poles of the lower parameter. Multiplying by Γ(b) gives the standard
-normalization away from these poles. At negative integral upper parameter the series
-terminates, giving the generalized Laguerre polynomials.
+for all complex parameters, including the poles of the lower parameter
+(`regularized_equation`). Multiplying by Γ(b) gives the standard normalization `M`
+away from these poles; at a pole `M` vanishes identically and its equation `equation`
+reduces to `0 = 0`, while the regularized solution is nonzero (`regularized_one_zero`).
+At negative integral upper parameter the series terminates, giving the generalized
+Laguerre polynomials.
 -/
 
 @[expose] public section
@@ -52,7 +55,9 @@ private theorem series (a b z : ℂ) : HasSum (fun n : ℕ => z^n*c a b n) (F a 
   simpa [F,P,c,regularizedHGFun,apply_eq_pow_smul_coeff,smul_eq_mul] using
     ((P a b).hasFPowerSeriesOnBall (by rw [rad]; simp)).hasSum (y := z) (by rw [rad]; simp)
 
-private theorem dF (a b z : ℂ) : HasDerivAt (F a b) (a*F (a+1) (b+1) z) z := by
+/-- The argument derivative of the regularized function, for arbitrary complex parameters. -/
+theorem hasDerivAt_regularized (a b z : ℂ) : HasDerivAt (regularizedHGFun {a} {b})
+    (a*regularizedHGFun {a+1} {b+1} z) z := by
   have hs := ((P a b).hasFPowerSeriesOnBall (by rw [rad]; simp)).fderiv.hasSum (y := z)
     (by rw [rad]; simp)
   have h := (ContinuousLinearMap.apply ℂ ℂ (1 : ℂ)).hasSum hs
@@ -65,6 +70,9 @@ private theorem dF (a b z : ℂ) : HasDerivAt (F a b) (a*F (a+1) (b+1) z) z := b
     exact h.congr_fun fun n => by ring
   rw [← he]
   exact (analyticAt_regularizedHGFun_of_card_le (by simp) z).differentiableAt.hasDerivAt
+
+private theorem dF (a b z : ℂ) : HasDerivAt (F a b) (a*F (a+1) (b+1) z) z :=
+  hasDerivAt_regularized a b z
 
 private theorem weighted (a b z : ℂ) :
     HasSum (fun n : ℕ => z^n*(n*c a b n)) (z*(a*F (a+1) (b+1) z)) := by
@@ -89,9 +97,11 @@ theorem M_zero (a b : ℂ) (hb : ∀ n : ℕ, b ≠ -n) : M a b 0 = 1 := by
 theorem hasDerivAt_M (a b z : ℂ) : HasDerivAt (M a b)
     (Gamma b*(a*regularizedHGFun {a+1} {b+1} z)) z := (dF a b z).const_mul _
 
-/-- Kummer's differential equation for arbitrary complex parameters. -/
-theorem equation (a b z : ℂ) :
-    z*deriv (deriv (M a b)) z+(b-z)*deriv (M a b) z = a*M a b z := by
+/-- **Kummer's differential equation for the regularized function**, for arbitrary complex
+parameters, including the poles `b = 0, −1, −2, …` of the lower parameter. -/
+theorem regularized_equation (a b z : ℂ) :
+    z*deriv (deriv (regularizedHGFun {a} {b})) z+(b-z)*deriv (regularizedHGFun {a} {b}) z =
+      a*regularizedHGFun {a} {b} z := by
   have h : z*(a*((a+1)*F (a+1+1) (b+1+1) z))+b*(a*F (a+1) (b+1) z) =
       z*(a*F (a+1) (b+1) z)+a*F a b z := by
     apply HasSum.unique (L := .unconditional _) (f := fun n : ℕ => z^n*((a+n)*c a b n))
@@ -100,10 +110,47 @@ theorem equation (a b z : ℂ) :
       rw [show z*(a*((a+1)*F (a+1+1) (b+1+1) z)) = a*(z*((a+1)*F (a+1+1) (b+1+1) z)) by ring]
       exact hs.congr_fun fun n => by rw [← coeff_balance]; ring
     · exact ((weighted a b z).add ((series a b z).mul_left a)).congr_fun fun n => by ring
-  have hd : deriv (M a b) = fun w => Gamma b*(a*F (a+1) (b+1) w) :=
-    funext fun w => (hasDerivAt_M a b w).deriv
-  rw [hd,(((dF (a+1) (b+1) z).const_mul a).const_mul (Gamma b)).deriv,M]
-  linear_combination Gamma b*h
+  have hd : deriv (F a b) = fun w => a*F (a+1) (b+1) w :=
+    funext fun w => (dF a b w).deriv
+  rw [hd,((dF (a+1) (b+1) z).const_mul a).deriv]
+  linear_combination h
+
+/-- Kummer's differential equation for `M = Γ(b) · ₁F̃₁`, for arbitrary complex parameters.
+At a pole of `Γ` this is the trivial equation of the zero function; the regularized form
+`regularized_equation` carries the information there. -/
+theorem equation (a b z : ℂ) :
+    z*deriv (deriv (M a b)) z+(b-z)*deriv (M a b) z = a*M a b z := by
+  have hM : M a b = fun w => Gamma b*regularizedHGFun {a} {b} w := rfl
+  have hd : deriv (M a b) = fun w => Gamma b*deriv (regularizedHGFun {a} {b}) w :=
+    funext fun w => ((dF a b w).const_mul (Gamma b)).deriv.trans (by rw [(dF a b w).deriv])
+  have hd' : deriv (deriv (M a b)) z = Gamma b*deriv (deriv (regularizedHGFun {a} {b})) z := by
+    rw [hd]
+    have h2 : deriv (regularizedHGFun {a} {b}) = fun w => a*F (a+1) (b+1) w :=
+      funext fun w => (dF a b w).deriv
+    rw [h2,(((dF (a+1) (b+1) z).const_mul a).const_mul (Gamma b)).deriv,
+      ((dF (a+1) (b+1) z).const_mul a).deriv]
+  rw [hd',hd,hM]
+  linear_combination Gamma b*regularized_equation a b z
+
+/-- At the pole `a = 1, b = 0` the classical normalization vanishes identically. -/
+theorem M_one_zero (z : ℂ) : M 1 0 z = 0 := by
+  simp [M]
+
+/-- At the pole `a = 1, b = 0` the regularized solution is nonzero: its linear Taylor
+coefficient is `1`, and its derivative at the origin is `1`. -/
+theorem regularized_one_zero :
+    regularizedHGFunCoeff {(1 : ℂ)} {(0 : ℂ)} 1 = 1 ∧
+      HasDerivAt (regularizedHGFun {(1 : ℂ)} {(0 : ℂ)}) 1 0 := by
+  have hc : regularizedHGFunCoeff {(1 : ℂ)} {(0 : ℂ)} 1 = 1 := by
+    simp [regularizedHGFunCoeff]
+  refine ⟨hc, ?_⟩
+  have h := hasDerivAt_regularized 1 0 0
+  have h0 : regularizedHGFun {(1 : ℂ)+1} {(0 : ℂ)+1} 0 = 1 := by
+    change F (1+1) (0+1) 0 = 1
+    rw [← (series (1+1) (0+1) 0).tsum_eq, tsum_eq_single 0 (fun n hn => by simp [zero_pow hn])]
+    simp [c,regularizedHGFunCoeff]
+  rw [h0, mul_one] at h
+  exact h
 
 /-- Coefficients of Lₙᵅ, polynomial in α even at negative integral α. -/
 def laguerreCoeff (n : ℕ) (α : ℂ) (j : ℕ) : ℂ :=

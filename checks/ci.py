@@ -11,7 +11,7 @@ from tempfile import TemporaryDirectory
 
 SUBJECTS = {
     "thermodynamics": ("Thermodynamics",),
-    "mechanics": ("Mechanics", "SmoothAlgebra", "Variational"),
+    "mechanics": ("Mechanics", "SmoothAlgebra", "Variational", "StatisticalMechanics"),
     "classical-fields": (
         "SpecialRelativity", "Electrodynamics", "GeneralRelativity", "SmoothGeometry",
         "SpecialFunctions", "External", "Integrations", "QuantumMechanics", "QuantumFieldTheory",

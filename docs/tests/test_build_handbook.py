@@ -47,6 +47,58 @@ class StagePageTests(unittest.TestCase):
             )
 
 
+class MarkdownTableTests(unittest.TestCase):
+    def test_pipes_in_cells_split_rows_unless_escaped(self):
+        table = (
+            "| Order | Statement |\n"
+            "| --- | --- |\n"
+            "| 1 | beyond 2\\|ν\\|+2 and `\\|E\\|²` |\n"
+            "| 2 | beyond 2|ν|+2 |\n"
+            "| 3 | energy `|E|²` |\n"
+            "\n"
+            "Text with |pipes| outside a table.\n"
+        )
+        self.assertEqual(
+            build_handbook.table_row_errors(table),
+            ["line 4: 4 cells, header has 2", "line 5: 4 cells, header has 2"],
+        )
+
+    def test_repository_tables_render_on_github(self):
+        sources = [build_handbook.REPOSITORY / "README.md",
+                   *sorted(build_handbook.DOCS.glob("*.md"))]
+        for source in sources:
+            with self.subTest(source=source.name):
+                self.assertEqual(
+                    build_handbook.table_row_errors(source.read_text(encoding="utf-8")), [])
+
+    def test_staging_unescapes_pipes_in_table_code_only(self):
+        with TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            source = root / "docs" / "table.md"
+            source.parent.mkdir()
+            destination = root / "table.qmd"
+            source.write_text(
+                "# Table\n\n"
+                "| Order | Statement |\n"
+                "| --- | --- |\n"
+                "| 1 | 2\\|ν\\|+2 and `\\|E\\|²` with ``a \\| b`` |\n\n"
+                "Prose `\\|x\\|` stays.\n",
+                encoding="utf-8",
+            )
+            with patch.object(build_handbook, "REPOSITORY", root):
+                build_handbook.stage_page(source, destination, "https://example.test/")
+
+            markdown = destination.read_text(encoding="utf-8").split("---\n", 2)[2]
+            self.assertEqual(
+                markdown,
+                "\n"
+                "| Order | Statement |\n"
+                "| --- | --- |\n"
+                "| 1 | 2\\|ν\\|+2 and `|E|²` with ``a | b`` |\n\n"
+                "Prose `\\|x\\|` stays.\n",
+            )
+
+
 class HandbookLinksTests(unittest.TestCase):
     def setUp(self):
         temporary = TemporaryDirectory()

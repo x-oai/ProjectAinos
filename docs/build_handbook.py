@@ -55,6 +55,50 @@ def check_handbook_links(directory: Path) -> None:
         raise SystemExit("Broken handbook links. Rebuild the API if needed.\n" + "\n".join(broken))
 
 
+TABLE_DELIMITER = re.compile(r"^\|\s*:?-{3,}")
+UNESCAPED_PIPE = re.compile(r"(?<!\\)\|")
+CODE_SPAN = re.compile(r"(`+)(.+?)(?<!`)\1(?!`)")
+
+
+def table_row_errors(text: str) -> list[str]:
+    """Rows whose cell count under GitHub's table rules differs from the header.
+
+    GitHub splits a table row at every unescaped pipe, including pipes inside
+    code spans, so a literal pipe in a cell must be written as a backslash pipe.
+    """
+    lines = text.split("\n")
+    errors = []
+    index = 0
+    while index < len(lines):
+        if not (
+            lines[index].startswith("|")
+            and index + 1 < len(lines)
+            and TABLE_DELIMITER.match(lines[index + 1])
+        ):
+            index += 1
+            continue
+        width = len(UNESCAPED_PIPE.split(lines[index].strip().strip("|")))
+        row = index + 2
+        while row < len(lines) and lines[row].startswith("|"):
+            cells = len(UNESCAPED_PIPE.split(lines[row].strip().strip("|")))
+            if cells != width:
+                errors.append(f"line {row + 1}: {cells} cells, header has {width}")
+            row += 1
+        index = row
+    return errors
+
+
+def unescape_table_code(body: str) -> str:
+    """Pandoc keeps code spans intact in table cells, so drop the GitHub escapes there."""
+    def unescape(span: re.Match) -> str:
+        return span.group(1) + span.group(2).replace("\\|", "|") + span.group(1)
+
+    return "\n".join(
+        CODE_SPAN.sub(unescape, line) if line.startswith("|") else line
+        for line in body.split("\n")
+    )
+
+
 def stage_page(source: Path, destination: Path, repository_source: str) -> None:
     heading, _, body = source.read_text(encoding="utf-8").partition("\n")
     if not heading.startswith("# "):
@@ -69,6 +113,7 @@ def stage_page(source: Path, destination: Path, repository_source: str) -> None:
     # Display-math delimiters occupy their own lines. Inline escaped brackets
     # include literal citation labels and must retain their Markdown meaning.
     body = re.sub(r"^([ \t]*)\\[\[\]][ \t]*$", r"\1$$", body, flags=re.MULTILINE)
+    body = unescape_table_code(body)
     front_matter = "\n".join(
         f"{key}: {json.dumps(value, ensure_ascii=False)}" for key, value in metadata.items()
     )
@@ -90,6 +135,14 @@ def main() -> None:
         staging = Path(temporary)
         for name in ("_quarto.yml", "links.lua"):
             shutil.copy2(DOCS / "handbook" / name, staging / name)
+        sources = [REPOSITORY / "README.md", *sorted(DOCS.glob("*.md"))]
+        malformed = [
+            f"{source.relative_to(REPOSITORY)} {error}"
+            for source in sources
+            for error in table_row_errors(source.read_text(encoding="utf-8"))
+        ]
+        if malformed:
+            raise SystemExit("Escape literal pipes in table cells.\n" + "\n".join(malformed))
         stage_page(REPOSITORY / "README.md", staging / "research-plan.qmd", repository_source)
         for source in sorted(DOCS.glob("*.md")):
             name = "index" if source.name == "README.md" else source.stem

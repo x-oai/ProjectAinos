@@ -70,7 +70,7 @@ The variables are three canonical coordinate pairs. Angular momentum supports §
 | `E4d` | `{K_i,K_j}=0`. |
 | `E4e-r^k` | `{q·p,H}=2T−kU` for the radial homogeneous potential `U=r^k`. |
 | `E4e-x^2y^(k-2)` | The same virial identity for `U=x²y^(k−2)`. |
-| `E4f` | Free-particle boost quasi-invariance: `L(v+u)−L(v)=D_t(mq·u+m|u|²t/2)`, with `q'=v`. |
+| `E4f` | Free-particle boost quasi-invariance: `L(v+u)−L(v)=D_t(mq·u+m\|u\|²t/2)`, with `q'=v`. |
 
 The homogeneous-power expressions are symbolic local identities on domains where the displayed potentials and derivatives are defined.
 
@@ -86,8 +86,8 @@ For `H=p²/(2m)−α/r`, set `M=q×p` and `A=p×M−mαq/r`, with `r=√(q·q)`.
 | `E5b` | `{M_i,A_j}=ε_ijk A_k`. |
 | `E5c` | `{A_i,A_j}=−2mH ε_ijk M_k`. |
 | `E5d` | `A·M=0`. |
-| `E5e` | `|A|²=m²α²+2mH|M|²`. |
-| `E5f` | The orbit identity `A·q=|M|²−mαr`. |
+| `E5e` | `\|A\|²=m²α²+2mH\|M\|²`. |
+| `E5f` | The orbit identity `A·q=\|M\|²−mαr`. |
 | `E5g` | Rutherford algebra: substituting `E=mv∞²/2` and `M=mρv∞` gives `cot²(χ/2)=e²−1=(mv∞²ρ/α)²`. |
 
 E5a–f are now Lean theorems in every Kepler frame, with a formal inverse-radius element `ρ` and without assuming `ρ²(q·q)=1`. At real points satisfying that constraint, `r = ρ(q·q)` is a signed radius: `|r| = |q|`. The positive branch `ρ > 0` recovers the ordinary distance used in the experiments above; the Lean identities also allow the negative branch. E5b, E5d and E5f hold exactly: `Kepler.IsFrame.angularMomentum_rungeLenz`, `Kepler.rungeLenz_dotProduct_angularMomentum`, `Kepler.rungeLenz_dotProduct_q`. E5a, E5c and E5e hold up to explicit multiples of `ρ²(q·q)−1`: `Kepler.IsFrame.rungeLenz_hamiltonian`, `Kepler.IsFrame.rungeLenz_rungeLenz`, `Kepler.rungeLenz_dotProduct_self`. E5g has no Lean counterpart.
@@ -100,10 +100,10 @@ The body-frame bracket is `{F,G}=−L·(∇F×∇G)`. These checks support §§3
 | --- | --- |
 | `E6a` | `{L₁,L₂}=−L₃` and the cyclic generator relations. |
 | `E6b` | Euler's equations from `H=ΣL_i²/(2I_i)`. |
-| `E6c` | `|L|²` Poisson-commutes with each generator. |
+| `E6c` | `\|L\|²` Poisson-commutes with each generator. |
 | `E6d` | Jacobi for generic symbolic functions of `L`. |
 | `E6e` | At the representative inertias `(I₁,I₂,I₃)=(1,2,3)`, the linearized signs give unstable rotation about axis 2 and stable rotation about axes 1 and 3. |
-| `E6f` | Heavy-top generator brackets, equations for `L` and `Γ`, Casimirs `|Γ|²` and `L·Γ`, and Jacobi on explicit polynomial test functions. |
+| `E6f` | Heavy-top generator brackets, equations for `L` and `Γ`, Casimirs `\|Γ\|²` and `L·Γ`, and Jacobi on explicit polynomial test functions. |
 
 E6e checks the stated representative numerical ordering, not a symbolic theorem for every ordered inertia triple. E6f's polynomial Jacobi check is likewise example-based.
 
@@ -116,7 +116,7 @@ These targets extend beyond the section-level Volume 1 correspondence. Set `s₁
 | Tag | Statement checked |
 | --- | --- |
 | `E7a` | `{s₁,s₂}=4s₃`, `{s₁,s₃}=2s₁`, and `{s₂,s₃}=−2s₂`. |
-| `E7b` | `|q×p|²=s₁s₂−s₃²`. |
+| `E7b` | `\|q×p\|²=s₁s₂−s₃²`. |
 | `E7c` | `s₁s₂−s₃²` Poisson-commutes with `s₁,s₂,s₃`. |
 | `E7d` | In one canonical pair, `{pb(q),pc(q)}=p(b'c−bc')`. |
 | `E7e` | `{f,p²}=2p ∂f/∂q`. |
@@ -153,7 +153,7 @@ These identities support §§13–14, 39, 44, and 45. Polar-coordinate expressio
 | Tag | Statement checked |
 | --- | --- |
 | `E10a` | The polar variables `(r,φ,p_r,p_φ)` have canonical pairwise brackets. |
-| `E10b` | `|p|²=p_r²+p_φ²/r²`. |
+| `E10b` | `\|p\|²=p_r²+p_φ²/r²`. |
 | `E10c` | The two-body kinetic energy splits into centre-of-mass and reduced-mass terms. |
 | `E10d` | The rotating-frame Hamiltonian gives `q'=p/m−Ω×q`. |
 | `E10e` | The rotating-frame acceleration includes the Coriolis and centrifugal terms with the stated signs. |
@@ -186,6 +186,6 @@ For each amplitude the runner computes `κ(A)=(2π/T(A)−1)/A²`. It extrapolat
 | Tag | Statement checked |
 | --- | --- |
 | `E12a` | In the co-ordinates `x = a cos(γt/2) + b sin(γt/2)`, `ẋ = (γ/2)(−a sin(γt/2) + b cos(γt/2))`, the coefficient `G` of the system for `(a, b)` has `½ tr (∫₀ᵀ G)² = −(4π²/γ⁴)(Δ² − ω₀⁴h²/4)` with `Δ = ω₀² − γ²/4` and `T = 2π/γ`, and the diagonal entry of `∫₀ᵀ G` vanishes (§27). |
-| `E12b` | The trace of the monodromy matrix of `x'' + ω₀²(1 + h cos γt) x = 0`, integrated numerically, is `−2 + (4π²/γ⁴)(Δ² − ω₀⁴h²/4)` within the bound `e^r r³/3`, `r = (8π/γ²)(|Δ| + ω₀²|h|)`; the sign of `|tr M| − 2` is that of the main term in the four cases. |
+| `E12b` | The trace of the monodromy matrix of `x'' + ω₀²(1 + h cos γt) x = 0`, integrated numerically, is `−2 + (4π²/γ⁴)(Δ² − ω₀⁴h²/4)` within the bound `e^r r³/3`, `r = (8π/γ²)(\|Δ\| + ω₀²\|h\|)`; the sign of `\|tr M\| − 2` is that of the main term in the four cases. |
 
 Both are Lean theorems: E12a is `Parametric.integralCoefficient_rotating_left`, `Parametric.integralCoefficient_rotating_right` with `LinearODE.traceCLM_secondOrderOperator`, and E12b is `Parametric.abs_trace_monodromy_modulated_sub_le`. E12b uses RK4 with 20,000 steps over one period for `(ω₀, h, γ) = (1, 0.002, 2)`, `(1, 0.002, 2.004)`, `(1.3, −0.0015, 2.6)` and `(0.8, 0.001, 1.6004)`; the first and the third are at exact resonance and unstable, the other two are outside the zone and stable.

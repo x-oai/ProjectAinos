@@ -17,6 +17,11 @@ In geodesic polar coordinates the unit-curvature metric is dr² + sinh² r dΩ²
 After multiplication by sinh r, the degree-ℓ radial operator is the half-line
 Schrödinger operator with potential 1 + ℓ(ℓ+1)/sinh² r. First-order raising
 operators intertwine successive angular degrees.
+
+Geodesic polar coordinates are singular at the pole, so `laplacian` takes a radius in
+`Ioi 0`. Its value for a smooth profile need not extend continuously by the formula at
+the pole: for `cosh`, `laplacian_cosh` gives `3 cosh r` and `tendsto_laplacian_cosh` the
+limit 3 as the radius decreases to 0.
 -/
 
 @[expose] public section
@@ -25,10 +30,16 @@ open Complex Filter Set
 open scoped ContDiff Topology
 namespace ProjectAinos.SpecialFunctions.Hyperbolic
 
-/-- The radial Laplacian on the coefficient of a degree-ℓ spherical harmonic. -/
-def laplacian (l : ℕ) (f : ℝ → ℂ) (r : ℝ) : ℂ :=
+/-- The radial Laplacian on the coefficient of a degree-ℓ spherical harmonic, in geodesic
+polar coordinates, at a positive radius. -/
+def laplacian (l : ℕ) (f : ℝ → ℂ) (r : Ioi (0 : ℝ)) : ℂ :=
   deriv (deriv f) r+2*(Real.cosh r : ℂ)/Real.sinh r*deriv f r-
     (l : ℂ)*(l+1)/(Real.sinh r : ℂ)^2*f r
+
+/-- The radial Laplacian depends only on the germ of the profile at the radius. -/
+theorem laplacian_congr (l : ℕ) {f g : ℝ → ℂ} {r : Ioi (0 : ℝ)} (h : f =ᶠ[𝓝 (r : ℝ)] g) :
+    laplacian l f r = laplacian l g r := by
+  simp only [laplacian,h.deriv.deriv_eq,h.deriv_eq,h.eq_of_nhds]
 
 /-- The potential in the radial equation after removal of the volume density. -/
 def potential (l : ℕ) (r : ℝ) : ℝ := (l : ℝ)*(l+1)/Real.sinh r^2
@@ -63,7 +74,7 @@ private theorem dU {r : ℝ} (hr : 0 < r) : HasDerivAt U (-2*ct r*U r) r := by
 /-- Conjugation of the geometric radial operator to its one-dimensional potential. -/
 theorem conjugate (l : ℕ) {g : ℝ → ℂ} {r : ℝ} (hr : 0 < r)
     (hg : ContDiffOn ℝ ∞ g (Ioi 0)) :
-    (Real.sinh r : ℂ)*laplacian l (fun t => g t/(Real.sinh t : ℂ)) r =
+    (Real.sinh r : ℂ)*laplacian l (fun t => g t/(Real.sinh t : ℂ)) ⟨r, hr⟩ =
       deriv (deriv g) r-(1+potential l r : ℝ)*g r := by
   let f (t : ℝ) := g t/sh t
   have hi : ContDiffOn ℝ ∞ (fun t => (Real.sinh t)⁻¹) (Ioi 0) :=
@@ -97,6 +108,29 @@ theorem conjugate (l : ℕ) {g : ℝ → ℂ} {r : ℝ} (hr : 0 < r)
   generalize sh r = y at hn ⊢
   field_simp
   ring
+
+/-- The degree-zero Laplacian of the smooth radial function `cosh` is `3 cosh r` at every
+positive radius. -/
+theorem laplacian_cosh (r : Ioi (0 : ℝ)) :
+    laplacian 0 (fun t => (Real.cosh t : ℂ)) r = 3*(Real.cosh r : ℂ) := by
+  have h1 : deriv ch = sh := funext fun t => (dc t).deriv
+  have h2 : deriv sh = ch := funext fun t => (ds t).deriv
+  change deriv (deriv ch) r+2*ch r/sh r*deriv ch r-((0 : ℕ) : ℂ)*((0 : ℕ)+1)/sh r^2*ch r =
+    3*ch r
+  rw [h1,h2]
+  have hn := ns r.2
+  field_simp
+  ring
+
+/-- The continuous extension of `laplacian 0 cosh` to the pole has the value 3. -/
+theorem tendsto_laplacian_cosh :
+    Tendsto (fun r : Ioi (0 : ℝ) => laplacian 0 (fun t => (Real.cosh t : ℂ)) r)
+      (comap Subtype.val (𝓝 0)) (𝓝 3) := by
+  simp only [laplacian_cosh]
+  have h : Tendsto (fun r : ℝ => 3*(Real.cosh r : ℂ)) (𝓝 0) (𝓝 3) := by
+    have hc : Continuous fun r : ℝ => 3*(Real.cosh r : ℂ) := by fun_prop
+    simpa using hc.tendsto 0
+  exact h.comp tendsto_comap
 
 /-- The radial differential raising operator at step j. -/
 def raise (j : ℕ) (g : ℝ → ℂ) (r : ℝ) :=
@@ -166,7 +200,7 @@ private theorem raised_smooth {g : ℝ → ℂ} (hg : ContDiffOn ℝ ∞ g (Ioi 
 channel with the same spectral parameter. -/
 theorem raised_equation {g : ℝ → ℂ} {w : ℂ} (hg : ContDiffOn ℝ ∞ g (Ioi 0))
     (he : ∀ r : ℝ, 0 < r → deriv (deriv g) r = -w*g r) (l : ℕ) {r : ℝ} (hr : 0 < r) :
-    laplacian l (fun t => raised g l t/(Real.sinh t : ℂ)) r =
+    laplacian l (fun t => raised g l t/(Real.sinh t : ℂ)) ⟨r, hr⟩ =
       -(1+w)*(raised g l r/(Real.sinh r : ℂ)) := by
   have H (n : ℕ) : ∀ t : ℝ, 0 < t → deriv (deriv (raised g n)) t =
       (((n : ℂ)*(n+1))*U t-w)*raised g n t := by
@@ -194,11 +228,11 @@ def harmonic (l : ℕ) (k r : ℝ) : ℂ :=
 
 /-- The eigenvalue is −(1+λ²) in every angular channel. -/
 theorem harmonic_equation (l : ℕ) (k : ℝ) {r : ℝ} (hr : 0 < r) :
-    laplacian l (harmonic l k) r = -(1+(k : ℂ)^2)*harmonic l k r := by
+    laplacian l (harmonic l k) ⟨r, hr⟩ = -(1+(k : ℂ)^2)*harmonic l k r := by
   have he : harmonic l k =ᶠ[𝓝 r] fun t => raised (sineSeed k) l t/(Real.sinh t : ℂ) := by
     filter_upwards [Ioi_mem_nhds hr] with t ht
     simp [harmonic,(show (0 : ℝ) < t from ht).ne']
-  rw [laplacian,he.deriv.deriv_eq,he.deriv_eq,he.eq_of_nhds]
+  rw [laplacian_congr l (r := ⟨r, hr⟩) he,he.eq_of_nhds]
   apply raised_equation _ _ _ hr
   · unfold sineSeed
     split

@@ -12,8 +12,12 @@ open Complex Filter Set MeasureTheory FourierTransform
 open scoped Real FourierTransform Topology ContDiff SchwartzMap
 open ProjectAinos.SpecialFunctions.Hyperbolic ProjectAinos.SpecialFunctions.SphericalHarmonics
 
-example : ℕ → (ℝ → ℂ) → ℝ → ℂ := laplacian
+example : ℕ → (ℝ → ℂ) → Ioi (0 : ℝ) → ℂ := laplacian
 example : ℕ → ℝ → ℝ := potential
+
+example (l : ℕ) {f g : ℝ → ℂ} {r : Ioi (0 : ℝ)} (h : f =ᶠ[𝓝 (r : ℝ)] g) :
+    laplacian l f r = laplacian l g r :=
+  laplacian_congr l h
 example : ℕ → (ℝ → ℂ) → ℝ → ℂ := raise
 example : (ℝ → ℂ) → ℕ → ℝ → ℂ := raised
 example : ℝ → ℝ → ℂ := sineSeed
@@ -24,19 +28,30 @@ example : Type := Space
 
 example (l : ℕ) {g : ℝ → ℂ} {r : ℝ} (hr : 0 < r)
     (hg : ContDiffOn ℝ ∞ g (Ioi 0)) :
-    (Real.sinh r : ℂ)*laplacian l (fun t => g t/(Real.sinh t : ℂ)) r =
+    (Real.sinh r : ℂ)*laplacian l (fun t => g t/(Real.sinh t : ℂ)) ⟨r, hr⟩ =
       deriv (deriv g) r-(1+potential l r : ℝ)*g r :=
   conjugate l hr hg
 
 example {g : ℝ → ℂ} {w : ℂ} (hg : ContDiffOn ℝ ∞ g (Ioi 0))
     (he : ∀ r : ℝ, 0 < r → deriv (deriv g) r = -w*g r) (l : ℕ) {r : ℝ} (hr : 0 < r) :
-    laplacian l (fun t => raised g l t/(Real.sinh t : ℂ)) r =
+    laplacian l (fun t => raised g l t/(Real.sinh t : ℂ)) ⟨r, hr⟩ =
       -(1+w)*(raised g l r/(Real.sinh r : ℂ)) :=
   raised_equation hg he l hr
 
 example (l : ℕ) (k : ℝ) {r : ℝ} (hr : 0 < r) :
-    laplacian l (harmonic l k) r = -(1+(k : ℂ)^2)*harmonic l k r :=
+    laplacian l (harmonic l k) ⟨r, hr⟩ = -(1+(k : ℂ)^2)*harmonic l k r :=
   harmonic_equation l k hr
+
+/- Regression for the pole: polar coordinates are singular at r = 0, so the operator takes
+only positive radii, and its value 3 cosh r for `cosh` extends continuously with value 3. -/
+example (r : Ioi (0 : ℝ)) :
+    laplacian 0 (fun t => (Real.cosh t : ℂ)) r = 3*(Real.cosh r : ℂ) :=
+  laplacian_cosh r
+
+example :
+    Tendsto (fun r : Ioi (0 : ℝ) => laplacian 0 (fun t => (Real.cosh t : ℂ)) r)
+      (comap Subtype.val (𝓝 0)) (𝓝 3) :=
+  tendsto_laplacian_cosh
 
 example (l : ℕ) (g : 𝓢(ℝ,ℂ)) (hg : ∀ t, g (-t) = -g t)
     {r : ℝ} (hr : 0 < r) :

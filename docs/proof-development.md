@@ -1010,7 +1010,8 @@ surface term in the jump of the second fundamental form. In a chart adapted to t
 Oppenheimer–Snyder ball the matched forms make the glued metric `C¹` and a weak solution with dust
 inside and vacuum outside, while a mismatched shell has a surface layer. In the global
 Painlevé–Gullstrand chart of the collapse, a Grönwall comparison for causal curves and explicit
-escaping curves identify the causal past of future null infinity, so the event horizon is the
+escaping curves identify the set of events from which a causal curve escapes to arbitrarily
+large radii, the stand-in for the causal past of future null infinity, so the event horizon is the
 outgoing null generator that reaches the surface at `r = 2M`. The ledger row §102 is *proved*
 (GR 37 of 39).
 [Guide](general-relativity.md#collapse-post-newtonian-motion-perturbations-and-the-oscillating-regime-102-103-106-115-118)

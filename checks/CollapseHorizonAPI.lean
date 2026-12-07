@@ -12,8 +12,10 @@ hyperplane, its surface term `−ε([K_ab] − h_ab[K])`, the weak Einstein equa
 criterion; the adapted chart of the Oppenheimer–Snyder junction, the glued metric, its weak
 Einstein equations and a genuine surface layer; the spacetime of the collapse in the chart of
 Painlevé and Gullstrand, its future causal curves, the generator of the horizon, non-escape below
-it, escape above it, and the event horizon as the boundary of the causal past of future null
-infinity. Default elaborator options are intentional: these checks must not rely on the
+it, escape above it, and the event horizon as the boundary of the escape set, the events from
+which a future causal curve reaches arbitrarily large radii; the weak-solution contract with
+admissible metric data; the deprecated names of the density trace reversal and of the escape
+set. Default elaborator options are intentional: these checks must not rely on the
 implementation's transparency settings. Every statement is pinned with its type. -/
 
 noncomputable section
@@ -210,7 +212,7 @@ example :
       (MinkowskiModel d → Matrix (Fin (d + 1)) (Fin (d + 1)) ℝ) →
         (MinkowskiModel d → Matrix (Fin (d + 1)) (Fin (d + 1)) ℝ) →
           MinkowskiModel d → Matrix (Fin (d + 1)) (Fin (d + 1)) ℝ :=
-  @ProjectAinos.SmoothGeometry.CoordinateMetric.traceRev
+  @ProjectAinos.SmoothGeometry.CoordinateMetric.densityTraceReverse
 
 example :
     {d : ℕ} →
@@ -235,6 +237,46 @@ example :
         (MinkowskiModel d → Matrix (Fin (d + 1)) (Fin (d + 1)) ℝ) →
           ℝ → (MinkowskiModel d → Matrix (Fin (d + 1)) (Fin (d + 1)) ℝ) → Prop :=
   @ProjectAinos.SmoothGeometry.CoordinateMetric.IsWeakEinstein
+
+/- The weak-solution contract: admissible metric data and the weak identity. -/
+example {d : ℕ} (U : Set (MinkowskiModel d)) (κ : ℝ) : IsWeakEinstein U 0 κ 0 :=
+  isWeakEinstein_zero U κ
+
+example {d : ℕ} (σ : LorentzConvention) (U : Set (MinkowskiModel d))
+    (C : MinkowskiModel d → Matrix (Fin (d + 1)) (Fin (d + 1)) ℝ) :
+    IsAdmissibleMetric σ U C ↔
+      (∀ x ∈ U, ∃ e : MinkowskiModel d ≃L[ℝ] MinkowskiModel d,
+        ∀ v w, ∑ i, ∑ j, C x i j * v i * w j = minkowskiForm σ d (e v) (e w)) ∧
+      ∀ i j, LocallyLipschitzOn U fun x => C x i j :=
+  ⟨fun h => ⟨h.signature, h.locallyLipschitzOn⟩, fun h => ⟨h.1, h.2⟩⟩
+
+example {d : ℕ} (σ : LorentzConvention) (U : Set (MinkowskiModel d))
+    (C : MinkowskiModel d → Matrix (Fin (d + 1)) (Fin (d + 1)) ℝ) (κ : ℝ)
+    (T : MinkowskiModel d → Matrix (Fin (d + 1)) (Fin (d + 1)) ℝ) :
+    IsWeakEinsteinSolution σ U C κ T ↔ IsAdmissibleMetric σ U C ∧ IsWeakEinstein U C κ T :=
+  ⟨fun h => ⟨h.toIsAdmissibleMetric, h.isWeakEinstein⟩, fun h => ⟨h.1, h.2⟩⟩
+
+example {d : ℕ} {σ : LorentzConvention} {U : Set (MinkowskiModel d)}
+    {C : MinkowskiModel d → Matrix (Fin (d + 1)) (Fin (d + 1)) ℝ} (h : IsAdmissibleMetric σ U C)
+    {x : MinkowskiModel d} (hx : x ∈ U) : C x ≠ 0 :=
+  h.ne_zero hx
+
+example {d : ℕ} {σ : LorentzConvention} {U : Set (MinkowskiModel d)} (hU : U.Nonempty) (κ : ℝ)
+    (T : MinkowskiModel d → Matrix (Fin (d + 1)) (Fin (d + 1)) ℝ) :
+    ¬ IsWeakEinsteinSolution σ U 0 κ T :=
+  not_isWeakEinsteinSolution_zero hU κ T
+
+example {d : ℕ} {σ : LorentzConvention} {V : Opens (MinkowskiModel d)}
+    (g : CoordinateMetric σ d V) {U : Set (MinkowskiModel d)} (hU : U ⊆ V) :
+    IsAdmissibleMetric σ U g.coefficient :=
+  g.isAdmissibleMetric hU
+
+example {d : ℕ} (k : Fin (d + 1)) {σ : LorentzConvention} {Um Up : Opens (MinkowskiModel d)}
+    (gm : CoordinateMetric σ d Um) (gp : CoordinateMetric σ d Up) {U : Set (MinkowskiModel d)}
+    (hU : IsOpen U) (hUm : ∀ x ∈ U, x k ≤ 0 → x ∈ Um) (hUp : ∀ x ∈ U, 0 ≤ x k → x ∈ Up)
+    (hC1 : ∀ p q, ContDiffOn ℝ 1 (fun x => glue k gm.coefficient gp.coefficient x p q) U) :
+    IsAdmissibleMetric σ U (glue k gm.coefficient gp.coefficient) :=
+  isAdmissibleMetric_glue k gm gp hU hUm hUp hC1
 
 example :
     {d : ℕ} →
@@ -270,9 +312,9 @@ example :
 example :
     ∀ {d : ℕ} (C φ : MinkowskiModel d → Matrix (Fin (d + 1)) (Fin (d + 1)) ℝ)
       (x : MinkowskiModel d),
-      ∑ j : Fin (d + 1), ∑ l : Fin (d + 1), ricciOf C x j l * traceRev C φ x j l =
+      ∑ j : Fin (d + 1), ∑ l : Fin (d + 1), ricciOf C x j l * densityTraceReverse C φ x j l =
         ∑ j : Fin (d + 1), ∑ l : Fin (d + 1), einsteinOf C x j l * φ x j l :=
-  @ProjectAinos.SmoothGeometry.CoordinateMetric.sum_ricciOf_mul_traceRev
+  @ProjectAinos.SmoothGeometry.CoordinateMetric.sum_ricciOf_mul_densityTraceReverse
 
 example :
     ∀ {d : ℕ} (k : Fin (d + 1)) {C : Matrix (Fin (d + 1)) (Fin (d + 1)) ℝ},
@@ -343,8 +385,9 @@ example :
       {φ : MinkowskiModel d → Matrix (Fin (d + 1)) (Fin (d + 1)) ℝ},
       (∀ (j l : Fin (d + 1)), ContDiff ℝ ∞ fun (x : MinkowskiModel d) => φ x j l) →
         ∀ (j l : Fin (d + 1)),
-          ContDiffOn ℝ ∞ (fun (x : MinkowskiModel d) => traceRev g.coefficient φ x j l) ↑U :=
-  @ProjectAinos.SmoothGeometry.CoordinateMetric.contDiffOn_traceRev
+          ContDiffOn ℝ ∞
+            (fun (x : MinkowskiModel d) => densityTraceReverse g.coefficient φ x j l) ↑U :=
+  @ProjectAinos.SmoothGeometry.CoordinateMetric.contDiffOn_densityTraceReverse
 
 example :
     ∀ {d : ℕ} {σ : LorentzConvention} {U : Opens (MinkowskiModel d)}
@@ -368,25 +411,25 @@ example :
 
 example :
     ∀ {d : ℕ} {C φ : MinkowskiModel d → Matrix (Fin (d + 1)) (Fin (d + 1)) ℝ}
-      {y : MinkowskiModel d}, φ y = 0 → traceRev C φ y = 0 :=
-  @ProjectAinos.SmoothGeometry.CoordinateMetric.traceRev_eq_zero
+      {y : MinkowskiModel d}, φ y = 0 → densityTraceReverse C φ y = 0 :=
+  @ProjectAinos.SmoothGeometry.CoordinateMetric.densityTraceReverse_eq_zero
 
 example :
     ∀ {d : ℕ} {C φ : MinkowskiModel d → Matrix (Fin (d + 1)) (Fin (d + 1)) ℝ}
       {x : MinkowskiModel d},
       x ∉ tsupport φ →
         ∀ (j l : Fin (d + 1)),
-          (fun (y : MinkowskiModel d) => traceRev C φ y j l) =ᶠ[𝓝 x]
+          (fun (y : MinkowskiModel d) => densityTraceReverse C φ y j l) =ᶠ[𝓝 x]
             fun (_ : MinkowskiModel d) => 0 :=
-  @ProjectAinos.SmoothGeometry.CoordinateMetric.traceRev_eventuallyEq_zero
+  @ProjectAinos.SmoothGeometry.CoordinateMetric.densityTraceReverse_eventuallyEq_zero
 
 example :
     ∀ {d : ℕ} {C φ : MinkowskiModel d → Matrix (Fin (d + 1)) (Fin (d + 1)) ℝ}
       {x : MinkowskiModel d},
       x ∉ tsupport φ →
         ∀ (j l : Fin (d + 1)),
-          fderiv ℝ (fun (y : MinkowskiModel d) => traceRev C φ y j l) x = 0 :=
-  @ProjectAinos.SmoothGeometry.CoordinateMetric.fderiv_traceRev_eq_zero
+          fderiv ℝ (fun (y : MinkowskiModel d) => densityTraceReverse C φ y j l) x = 0 :=
+  @ProjectAinos.SmoothGeometry.CoordinateMetric.fderiv_densityTraceReverse_eq_zero
 
 example :
     ∀ {d : ℕ} {C φ : MinkowskiModel d → Matrix (Fin (d + 1)) (Fin (d + 1)) ℝ}
@@ -1152,6 +1195,13 @@ example :
               κ (glue 1 (chartDust κ τc) 0) :=
   @ProjectAinos.GeneralRelativity.CollapseJunction.isWeakEinstein_oppenheimerSnyder
 
+example {M τc χb κ : ℝ} (hM : 0 < M) (hτc : 0 < τc) (hχ : 0 < χb)
+    (hmass : 9 * M * τc ^ 2 = 2 * χb ^ 3) (hκ : κ ≠ 0) :
+    IsWeakEinsteinSolution .timeNegative (↑(collar hτc χb))
+      (glue 1 (interiorMetric hτc χb).coefficient (exteriorMetric hM hτc χb).coefficient)
+      κ (glue 1 (chartDust κ τc) 0) :=
+  isWeakEinsteinSolution_oppenheimerSnyder hM hτc hχ hmass hκ
+
 example :
     ℝ → ℝ → Opens (MinkowskiModel 3) :=
   @ProjectAinos.GeneralRelativity.CollapseJunction.shellDomain
@@ -1249,9 +1299,17 @@ example :
     ℝ → ℝ → ℝ → ℝ → (ℝ → EuclideanSpace ℝ (Fin 3)) → Prop :=
   @ProjectAinos.GeneralRelativity.CollapseHorizon.IsFutureCausalCurve
 
+example (τ₀ : ℝ) (x : ℝ → EuclideanSpace ℝ (Fin 3)) :
+    RadiallyEscapes τ₀ x ↔ ∀ R : ℝ, ∃ τ ≥ τ₀, R ≤ ‖x τ‖ := Iff.rfl
+
+example (M τc χb : ℝ) :
+    escapeSet M τc χb = {p | p ∈ spacetime τc ∧ ∃ x : ℝ → EuclideanSpace ℝ (Fin 3),
+      IsFutureCausalCurve M τc χb p.1 x ∧ x p.1 = p.2 ∧ RadiallyEscapes p.1 x} := rfl
+
+example (M τc χb : ℝ) : eventHorizon M τc χb = frontier (escapeSet M τc χb) := rfl
 example :
     ℝ → ℝ → ℝ → Set (ℝ × EuclideanSpace ℝ (Fin 3)) :=
-  @ProjectAinos.GeneralRelativity.CollapseHorizon.causalPastScri
+  @ProjectAinos.GeneralRelativity.CollapseHorizon.escapeSet
 
 example :
     ℝ → ℝ → ℝ → Set (ℝ × EuclideanSpace ℝ (Fin 3)) :=
@@ -1448,8 +1506,8 @@ example :
           0 < χb →
             9 * M * τc ^ 2 = 2 * χb ^ 3 →
               ∀ {p : ℝ × EuclideanSpace ℝ (Fin 3)},
-                ‖p.2‖ ≤ horizonRadius M τc χb p.1 → p ∉ causalPastScri M τc χb :=
-  @ProjectAinos.GeneralRelativity.CollapseHorizon.notMem_causalPastScri
+                ‖p.2‖ ≤ horizonRadius M τc χb p.1 → p ∉ escapeSet M τc χb :=
+  @ProjectAinos.GeneralRelativity.CollapseHorizon.notMem_escapeSet
 
 example :
     ∀ {M τc χb τ ρ : ℝ},
@@ -1578,8 +1636,8 @@ example :
             9 * M * τc ^ 2 = 2 * χb ^ 3 →
               ∀ {p : ℝ × EuclideanSpace ℝ (Fin 3)},
                 p ∈ spacetime τc →
-                  horizonRadius M τc χb p.1 < ‖p.2‖ → p ∈ causalPastScri M τc χb :=
-  @ProjectAinos.GeneralRelativity.CollapseHorizon.mem_causalPastScri
+                  horizonRadius M τc χb p.1 < ‖p.2‖ → p ∈ escapeSet M τc χb :=
+  @ProjectAinos.GeneralRelativity.CollapseHorizon.mem_escapeSet
 
 example :
     ∀ {M τc χb : ℝ},
@@ -1587,9 +1645,9 @@ example :
         0 < τc →
           0 < χb →
             9 * M * τc ^ 2 = 2 * χb ^ 3 →
-              causalPastScri M τc χb =
+              escapeSet M τc χb =
                 {p : ℝ × EuclideanSpace ℝ (Fin 3) | horizonRadius M τc χb p.1 < ‖p.2‖} :=
-  @ProjectAinos.GeneralRelativity.CollapseHorizon.causalPastScri_eq
+  @ProjectAinos.GeneralRelativity.CollapseHorizon.escapeSet_eq
 
 example :
     ∀ {M τc χb : ℝ},
@@ -1723,3 +1781,11 @@ example :
                         ((fderiv ℝ (sphChart (lemaitreRadius M)) x) w) =
                       (((lemaitre hM).metric.form x) v) w :=
   @ProjectAinos.GeneralRelativity.CollapseHorizon.form_lemaitre
+
+/- Migration: the former names still resolve, with a deprecation warning. -/
+set_option linter.deprecated false in
+example {d : ℕ} (C φ : MinkowskiModel d → Matrix (Fin (d + 1)) (Fin (d + 1)) ℝ) :
+    traceRev C φ = densityTraceReverse C φ := rfl
+
+set_option linter.deprecated false in
+example (M τc χb : ℝ) : causalPastScri M τc χb = escapeSet M τc χb := rfl

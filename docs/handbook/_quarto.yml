@@ -56,6 +56,10 @@ website:
           - cinfty-general-relativity.qmd
           - general-relativity.qmd
           - general-relativity-notes.qmd
+      - section: Classical statistical mechanics
+        contents:
+          - statistical-mechanics.qmd
+          - statistical-mechanics-notes.qmd
       - section: Quantum prototypes
         contents:
           - quantum-mechanics-prototype.qmd

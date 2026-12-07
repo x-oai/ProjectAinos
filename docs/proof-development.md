@@ -1394,6 +1394,30 @@ uniformly, with a rate from the two terms of the Gronwall bound including
 the zero-Lipschitz case. The polynomial example applies the result on
 `[0,1]` to a time-dependent potential with mixed and spatial corrections.
 
+## Classical Statistical Mechanics
+
+Topic 6 starts the v0.1 pass of the Boltzmannian plan of
+[issue #55](https://github.com/x-oai/ProjectAinos/issues/55). The library
+`StatisticalMechanics` builds in the mechanics subject of the CI and proves the six statements
+A–F of the plan for finite systems. `Microcanonical` conditions a measure on a region of finite
+positive volume and proves its invariance under measure-preserving maps that leave the region
+or an energy window invariant. `BoltzmannEntropy` defines macroregions and the Boltzmann
+entropy with an explicit reference volume, proves additivity under product hypotheses only,
+and proves the conditional approximate H-theorem. `BoxOccupancy` proves the exact law
+`2^{-N} C(N, n)` of the left occupation, the Hoeffding bound `2 exp(−2Nη²)` and equilibrium
+dominance for independent particles in halves of equal volume, for occupation patterns and
+for positions in the unit box. `Residence` bounds the residence outside equilibrium for a
+jointly measurable measure-preserving flow without a group law. `GibbsEntropy` proves the
+invariance of the fine-grained Gibbs entropy under a measure-preserving measurable
+equivalence and the shift under a change of reference volume. `Examples` gives the
+nonergodic, reversible and recurrent, and Gibbs-versus-Boltzmann models, with Loschmidt's
+reversal as a general theorem. `Oscillator` makes the harmonic oscillator the Hamiltonian
+instance of the microcanonical construction. All 11 rows of the
+[v0.1 ledger](statistical-mechanics.md#ledger) are proved; the canonical ensemble and the
+bridge to Topic 1 are later milestones. Observations SM01–SM16, including the defaults for
+the open questions of the plan, are in the
+[notes](statistical-mechanics-notes.md).
+
 ## Quantum Field Theory Prototype
 
 `QuantumFieldTheory/SmearedField` defines a Hermitian scalar smeared field on a common dense invariant domain, proves closability of its operators, and proves positivity of finite sums of vacuum words. It is an initial part of Gate A of [issue #46](https://github.com/MGYamada/ProjectAinos/issues/46).

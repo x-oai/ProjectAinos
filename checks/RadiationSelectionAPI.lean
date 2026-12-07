@@ -202,6 +202,14 @@ example :
     ∫ z, radialBump z = 1 :=
   integral_radialBump
 
+example :
+    UnitProfile 1 radialBump :=
+  unitProfile_radialBump
+
+example {η : E3 → ℝ} {a b : ℝ} (hη : UnitProfile b η) (ha : 0 < a) :
+    UnitProfile (a * b) (scaledProfile a η) :=
+  unitProfile_scaledProfile hη ha
+
 example (e : ℝ) {a : ℝ} (ha : 0 < a) (i k : Fin 3) :
     selfMass e (scaledProfile a radialBump) i k =
       4 / 3 * selfEnergy e radialBump / a * if i = k then 1 else 0 :=
@@ -215,6 +223,13 @@ example {a : ℝ} (ha : 0 < a) :
 example {a : ℝ} (ha : 0 < a) :
     pointBump a = scaledProfile a (pointBump 1) :=
   pointBump_eq_scaledProfile ha
+
+/-- The positive-radius scaling law carries the unit profile of radius one to the unit profile of
+radius `a`, in agreement with `unitProfile_pointBump`. -/
+example {a : ℝ} (ha : 0 < a) :
+    UnitProfile (a * 1) (pointBump a) := by
+  rw [pointBump_eq_scaledProfile ha]
+  exact unitProfile_scaledProfile unitProfile_pointBump_one ha
 
 example (e : ℝ) {a : ℝ} (ha : 0 < a) :
     selfMass e (pointBump a) = a⁻¹ • selfMass e (pointBump 1) :=

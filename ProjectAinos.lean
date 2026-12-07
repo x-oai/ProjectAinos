@@ -730,6 +730,7 @@ public import ProjectAinos.SmoothGeometry.Wave.HighFrequency
 public import ProjectAinos.SmoothGeometry.Wave.RetardedIntegral
 public import ProjectAinos.SmoothGeometry.Wave.SlowSource
 public import ProjectAinos.SmoothGeometry.Wave.TransverseTraceless
+public import ProjectAinos.SmoothGeometry.Wave.UnitProfile
 public import ProjectAinos.SpecialFunctions.Airy
 public import ProjectAinos.SpecialFunctions.AiryIntegral
 public import ProjectAinos.SpecialFunctions.AiryMacdonald

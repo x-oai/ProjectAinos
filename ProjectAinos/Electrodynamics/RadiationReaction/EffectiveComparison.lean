@@ -38,7 +38,9 @@ isotropic `C²` profile `η` of mass one, supported in `‖z‖ ≤ b`, with the
   linearly in `a` through the second moment of the delay.
 * **Instances**: `effectiveComparison_radialBump`, for the radial bump, a mass above the
   threshold and the force `pulse(s − 2) e₀` (`pulseForce`); `exists_runaway_radialBump`, the
-  runaways of the radial bump with a negative bare mass.
+  runaways of the radial bump with a negative bare mass. Both take the properties of the bump
+  from the unit charge profile `unitProfile_radialBump`, and its isotropy
+  `radialBump_comp_isometry` as the additional hypothesis.
 -/
 
 @[expose] public section
@@ -482,8 +484,8 @@ theorem effectiveComparison_radialBump (e : ℝ) {κ : ℝ} (hκ : 0 ≤ κ) (R�
             (fun s => κ ^ 2 • pulseForce (κ * s)) R₀ V)) t‖ ≤ C * κ ^ 4 ∧
         ‖R t - effectivePath e (8 / 3 * selfEnergy e radialBump + 1)
             (fun s => κ ^ 2 • pulseForce (κ * s)) R₀ V t‖ ≤ C * κ ^ 4 * t ^ 2 / 2 := by
-  have hη : ContDiff ℝ 2 radialBump := contDiff_radialBump.of_le (by simp)
-  have hb : ∀ z : E3, 1 < ‖z‖ → radialBump z = 0 := fun z hz => radialBump_eq_zero hz
+  have hη := unitProfile_radialBump
+  have hη2 : ContDiff ℝ 2 radialBump := hη.contDiff.of_le (by simp)
   obtain ⟨B₀, hB₀⟩ := exists_bound_iterate_deriv contDiff_pulseForce
     hasCompactSupport_pulseForce 0
   obtain ⟨B₂, hB₂⟩ := exists_bound_iterate_deriv contDiff_pulseForce
@@ -492,15 +494,15 @@ theorem effectiveComparison_radialBump (e : ℝ) {κ : ℝ} (hκ : 0 ≤ κ) (R�
     hasCompactSupport_pulseForce 3
   have hreg : 8 / 3 * selfEnergy e radialBump < 8 / 3 * selfEnergy e radialBump + 1 := by
     linarith
-  obtain ⟨R, hR, hRh, hRm⟩ := exists_slowMotion (e := e) hη radialBump_nonneg zero_le_one hb
-    radialBump_comp_isometry hreg contDiff_pulseForce.continuous
+  obtain ⟨R, hR, hRh, hRm⟩ := exists_slowMotion (e := e) hη2 hη.nonneg hη.radius_nonneg
+    hη.eq_zero radialBump_comp_isometry hreg contDiff_pulseForce.continuous
     (fun s hs => pulseForce_eq_zero hs) (B₀ := B₀) (fun s => by simpa using hB₀ s) κ R₀ V
   set m := 8 / 3 * selfEnergy e radialBump + 1 with hm
   set M₁ := 2 / 3 * (e ^ 2 / (4 * π)) with hM₁
   refine ⟨((M₁ / m) ^ 2 * B₂ + 1 * M₁ * (B₂ / m + κ * M₁ * B₃ / m ^ 2)) /
     (m - 8 / 3 * selfEnergy e radialBump), R, hR, hRh, hRm, fun t ht => ?_⟩
-  have h := norm_sub_effectivePath_le hη radialBump_nonneg zero_le_one hb radialBump_comp_isometry
-    integral_radialBump hreg (contDiff_pulseForce.of_le (by simp))
+  have h := norm_sub_effectivePath_le hη2 hη.nonneg hη.radius_nonneg hη.eq_zero
+    radialBump_comp_isometry hη.integral_eq_one hreg (contDiff_pulseForce.of_le (by simp))
     (fun s hs => pulseForce_eq_zero hs) (B₂ := B₂) (B₃ := B₃)
     (fun s => by simpa using hB₂ s) (fun s => by simpa using hB₃ s) hκ R₀ V hR hRh hRm ht
   exact ⟨h.1, h.2.2⟩
@@ -513,9 +515,9 @@ theorem exists_runaway_radialBump {e : ℝ} (he : e ≠ 0) :
       -(2 / 3 * selfEnergy e radialBump) * deriv (deriv fun s => Real.exp (γ * s) • c) t i =
         linearSelfForce e radialBump (fun s => Real.exp (γ * s) • c) t i := by
   have hU := selfEnergy_radialBump_pos he
-  exact exists_runaway_linearMotion (contDiff_radialBump.of_le (by simp)) radialBump_nonneg
-    zero_le_one (fun z hz => radialBump_eq_zero hz) radialBump_comp_isometry (by linarith)
-    (by linarith)
+  have hη := unitProfile_radialBump
+  exact exists_runaway_linearMotion (hη.contDiff.of_le (by simp)) hη.nonneg hη.radius_nonneg
+    hη.eq_zero radialBump_comp_isometry (by linarith) (by linarith)
 
 end Instances
 

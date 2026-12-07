@@ -1,12 +1,14 @@
-"""Generate the Christoffel table of the Kerr metric and its derivative lemmas."""
+"""Compute the Christoffel table of the Kerr metric and print its entries.
+
+The table is recomputed on every run and on every import (about a second): there is no cache, so
+a change of the metric below always takes effect. `build.py` imports `G`, `nz` and `to_atoms`.
+"""
 import sympy as sp
-import pickle
 import os
 import sys
 sys.path.insert(0, os.path.dirname(__file__))
 from kast import r, c, M, a, S, D, from_sympy, lean, deriv_term, ne_hyps
 
-HERE = os.path.dirname(os.path.abspath(__file__))
 t, ph = sp.symbols('t phi', real=True)
 X = [t, r, c, ph]
 Sx = r**2 + a**2*c**2
@@ -28,12 +30,7 @@ def compute():
     return g, G
 
 
-cache = os.path.join(HERE, 'G.pkl')
-if os.path.exists(cache):
-    g, G = pickle.load(open(cache, 'rb'))
-else:
-    g, G = compute()
-    pickle.dump((g, G), open(cache, 'wb'))
+g, G = compute()
 
 
 def to_atoms(e):
@@ -57,13 +54,5 @@ def name(k, i, j):
 
 
 if __name__ == '__main__':
-    out = {}
     for (k, i, j) in nz:
-        e = to_atoms(G[k][i][j])
-        node = from_sympy(e)
-        dr = to_atoms(sp.diff(G[k][i][j], r))
-        dc = to_atoms(sp.diff(G[k][i][j], c))
-        out[(k, i, j)] = (e, node, dr, dc)
-    pickle.dump(out, open(os.path.join(HERE, 'entries.pkl'), 'wb'))
-    for key, (e, node, dr, dc) in out.items():
-        print(name(*key), ':', lean(node))
+        print(name(k, i, j), ':', lean(from_sympy(to_atoms(G[k][i][j]))))

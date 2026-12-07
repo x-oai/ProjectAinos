@@ -1,6 +1,6 @@
-"""Assemble ProjectAinos/GeneralRelativity/Kerr.lean from template.lean and generated parts."""
+"""Assemble ProjectAinos/GeneralRelativity/KerrCoefficients.lean and Kerr.lean from
+template_coefficients.lean, template.lean and generated parts."""
 import os
-import pickle
 import sys
 import sympy as sp
 
@@ -633,10 +633,38 @@ def gen_ricci():
     return '\n'.join(out), hs
 
 
+def fill(tpl, parts):
+    """Replace each line `-- GEN:KEY` of the template by the generated text of `KEY`."""
+    for key, val in parts.items():
+        tpl = tpl.replace(f'-- GEN:{key}\n', val)
+    assert '-- GEN:' not in tpl
+    return tpl
+
+
+def wrap_long(tpl):
+    """Wrap the lines longer than 100 characters."""
+    fixed = []
+    for ln in tpl.split('\n'):
+        if len(ln) > 100:
+            ind = len(ln) - len(ln.lstrip(' '))
+            ln = wrap(ln.strip(), ind)
+        fixed.append(ln)
+    return '\n'.join(fixed)
+
+
 def main():
+    """Write `KerrCoefficients.lean` (the functions and coefficients of the metric) and
+    `Kerr.lean` (the certificate, which imports them) to the directory given as the argument,
+    by default this directory."""
+    target = sys.argv[1] if len(sys.argv) > 1 else HERE
+    if not os.path.isdir(target):
+        sys.exit(f'{target} is not a directory: pass the output directory, for example '
+                 '../../ProjectAinos/GeneralRelativity')
+    coef_tpl = open(os.path.join(HERE, 'template_coefficients.lean')).read()
+    coefdefs = '\n'.join(coef[nm][0].defn() for nm in ['gtt', 'gtp', 'grr', 'gcc', 'gpp'])
+    coef_tpl = fill(coef_tpl, {'COEFDEFS': coefdefs})
     tpl = open(os.path.join(HERE, 'template.lean')).read()
     parts = {}
-    parts['COEFDEFS'] = '\n'.join(coef[nm][0].defn() for nm in ['gtt', 'gtp', 'grr', 'gcc', 'gpp'])
     cd, cused = gen_coef_derivs()
     parts['COEFDERIVS'] = cd
     parts['COEFTABLES'] = gen_coef_tables(cused)
@@ -647,8 +675,7 @@ def main():
     parts['LOWERED'] = lo
     ri, rhs = gen_ricci()
     parts['RICCI'] = ri
-    for key, val in parts.items():
-        tpl = tpl.replace(f'-- GEN:{key}\n', val)
+    tpl = fill(tpl, parts)
     def union(d):
         u = set()
         for h in d.values():
@@ -664,21 +691,13 @@ def main():
         key, p = m.group(1), m.group(2)
         return ' '.join(TERM[h].format(p=p) for h in HORDER if h in sets[key])
     tpl = re.sub(r'@@(\w+):(\w+)@@', rep, tpl)
-    fixed = []
-    for ln in tpl.split('\n'):
-        if len(ln) > 100:
-            ind = len(ln) - len(ln.lstrip(' '))
-            ln = wrap(ln.strip(), ind)
-        fixed.append(ln)
-    tpl = '\n'.join(fixed)
-    assert '-- GEN:' not in tpl
-    target = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, 'Kerr.lean')
-    open(target, 'w').write(tpl)
+    outputs = {'KerrCoefficients.lean': wrap_long(coef_tpl), 'Kerr.lean': wrap_long(tpl)}
+    for name, text in outputs.items():
+        open(os.path.join(target, name), 'w').write(text)
+        for n, ln in enumerate(text.split('\n')):
+            if len(ln) > 100:
+                print('LONG', name, n + 1, len(ln))
     print('lowered hyps', sorted(lhs), 'ricci hyps', sorted(rhs))
-    for n, ln in enumerate(tpl.split('\n')):
-        if len(ln) > 100:
-            print('LONG', n + 1, len(ln))
-
 
 if __name__ == '__main__':
     main()

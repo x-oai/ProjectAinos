@@ -190,6 +190,7 @@ public import ProjectAinos.GeneralRelativity.HomogeneousSpace
 public import ProjectAinos.GeneralRelativity.Kasner
 public import ProjectAinos.GeneralRelativity.KasnerIncompleteness
 public import ProjectAinos.GeneralRelativity.Kerr
+public import ProjectAinos.GeneralRelativity.KerrCoefficients
 public import ProjectAinos.GeneralRelativity.LightDeflection
 public import ProjectAinos.GeneralRelativity.LinearizedRadiation
 public import ProjectAinos.GeneralRelativity.ManifoldMotion

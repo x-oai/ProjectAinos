@@ -1583,18 +1583,36 @@ Schwarzschild time diverges (`tendsto_coordinateTime`) and its signals are red-s
 (`junction_oppenheimerSnyder`). Tolman's metric satisfies the Einstein equations with dust iff the
 equations of Tolman hold (`Tolman.isEinstein_iff`), with the parabolic, elliptic and hyperbolic
 solutions, the collapse at a finite time and the matching of a smooth dust ball to the exterior
-(`Tolman.matching_exterior`). For a metric continuous across a hyperplane with a unit normal, the
+(`Tolman.matching_exterior`). Both developments build the comoving metric
+`−dτ² + A dR² + r² dΩ²` with `A` and `r` functions of `(τ, R)` by the common constructor
+`ComovingSphere.Data.metric`: `Tolman.metric` is its case `A = e^λ`, and the condition `r′ > 0`
+stays with `Tolman.Data`. The shell data `Collapse.ComovingData` are broader, since their
+coefficients may depend on all four co-ordinates (`exists_not_isSpherical`); the Lemaître chart,
+the flat dust ball and the closed model are centrally symmetric (`isSpherical_lemaitre`,
+`isSpherical_dustInterior`, `isSpherical_closedInterior`). For a metric continuous across a hyperplane with a unit normal, the
 weak Einstein tensor is the sum of the two sides minus the Lanczos–Israel surface term
-`ε ∫([K_ab] − h_ab[K]) φ^{ab}` (`WeakJunction.weakEinstein_glue`), and the glued metric is `C¹` exactly
-when the second fundamental forms agree (`contDiffOn_glue_iff_secondFundamental`). In a chart
-adapted to the boundary of the Oppenheimer–Snyder ball, Painlevé–Gullstrand outside and comoving
-with a second-order time correction inside, the glued metric is `C¹` and a weak solution with dust
-inside and vacuum outside (`CollapseJunction.isWeakEinstein_oppenheimerSnyder`); a static shell with
+`ε ∫([K_ab] − h_ab[K]) φ^{ab}` (`WeakJunction.weakEinstein_glue`). If moreover the normal
+derivatives `∂_k g_{kμ}` of the two sides agree on the hyperplane, the glued metric is `C¹` exactly
+when the second fundamental forms agree (`contDiffOn_glue_iff_secondFundamental`). Without that
+assumption equal second fundamental forms do not give `C¹`: with a constant tangential Minkowski
+metric, no cross terms, `g_{nn} = 1` on one side and `g_{nn} = e^n` on the other, both forms vanish
+on `n = 0` while `∂_n g_{nn}` jumps from 0 to 1. In a chart adapted to the boundary of the
+Oppenheimer–Snyder ball, Painlevé–Gullstrand outside and comoving with a second-order time
+correction inside, the normal derivatives agree on the boundary
+(`CollapseJunction.fderiv_eq_on_boundary`), and the glued metric is `C¹`
+(`contDiffOn_glue_iff_junction`) and a weak solution with dust inside and vacuum outside
+(`CollapseJunction.isWeakEinstein_oppenheimerSnyder`); a static shell with
 a mismatched rate has a surface layer (`exists_surface_layer`). In the global Painlevé–Gullstrand
-chart of the collapse (`CollapseHorizon.osForm`), the causal past of future null infinity for
-`τ`-parametrized future causal curves is `{|x| > r_H(τ)}` (`causalPastScri_eq`), with
-`r_H = 3(r_b − (τ_c − τ))` until the surface reaches `2M` and `2M` after, so the event horizon is the
-outgoing null generator that leaves the centre at `τ_c − 9M/2` (`eventHorizon_eq`, `horizon_generator`).
+chart of the collapse (`CollapseHorizon.osForm`), the escape set, the events from which a
+`τ`-parametrized future causal curve reaches arbitrarily large radii (`RadiallyEscapes`,
+`escapeSet`), is `{|x| > r_H(τ)}` (`escapeSet_eq`), with `r_H = 3(r_b − (τ_c − τ))` until the
+surface reaches `2M` and `2M` after. Its boundary, the event horizon, is the outgoing null generator
+that leaves the centre at `τ_c − 9M/2` (`eventHorizon_eq`, `horizon_generator`). The escape set
+stands in for the causal past of future null infinity: the chart has no conformal boundary, and the
+identification of the two sets is not formalized. The weak-solution contract
+`IsWeakEinsteinSolution` adds admissible metric data, Lorentz signature and locally Lipschitz
+coefficients, to the weak identity, which the zero field also satisfies (`isWeakEinstein_zero`);
+the Oppenheimer–Snyder metric meets it (`isWeakEinsteinSolution_oppenheimerSnyder`).
 
 **Post-Newtonian motion (§106).** For a 1PN metric family the geodesic acceleration equals the
 explicit 1PN acceleration up to `O(c⁻⁴)` (`PostNewtonian.acceleration_error`), and so does the
@@ -1644,16 +1662,17 @@ epoch to the next with explicit rates (`TypeII.tendsto_exponents`, `TypeII.abs_e
 
 | Result | Declarations | Source |
 | --- | --- | --- |
-| Collapse of a spherical body | `CoordinateMetric.IsOrthogonalSlicing`, `secondFundamental`, `Collapse.radialInfall_properTime`, `tendsto_coordinateTime`, `tendsto_observedFrequency`, `radius_deriv_neg_of_causal`, `junction_oppenheimerSnyder`, `secondFundamental_closedInterior_ne_lemaitre` | [OrthogonalSlicing](../ProjectAinos/SmoothGeometry/Lorentzian/OrthogonalSlicing.lean), [Collapse](../ProjectAinos/GeneralRelativity/Collapse.lean) |
-| Weak junction and event horizon | `CoordinateMetric.einsteinOf_pullback`, `WeakJunction.weakEinstein`, `weakEinstein_glue`, `isWeakEinstein_glue`, `contDiffOn_glue_iff_secondFundamental`, `CollapseJunction.junction_adapted`, `contDiffOn_glue_iff_junction`, `isWeakEinstein_oppenheimerSnyder`, `exists_surface_layer`, `CollapseHorizon.osForm`, `IsFutureCausalCurve`, `causalPastScri`, `horizonRadius`, `horizon_generator`, `causalPastScri_eq`, `eventHorizon_eq` | [CoordinatePullback](../ProjectAinos/SmoothGeometry/Lorentzian/CoordinatePullback.lean) · [WeakJunction](../ProjectAinos/SmoothGeometry/Lorentzian/WeakJunction.lean) · [CollapseJunction](../ProjectAinos/GeneralRelativity/CollapseJunction.lean) · [CollapseHorizon](../ProjectAinos/GeneralRelativity/CollapseHorizon.lean) |
-| Dust collapse | `Tolman.metric`, `isEinstein_iff`, `Equations.density_nonneg_iff`, `solution_parabolic`, `solution_elliptic`, `solution_hyperbolic`, `tendsto_radius_zero`, `lemaitre_eq`, `matching_exterior` | [Tolman](../ProjectAinos/GeneralRelativity/Tolman.lean) |
+| Collapse of a spherical body | `CoordinateMetric.IsOrthogonalSlicing`, `secondFundamental`, `Collapse.radialInfall_properTime`, `tendsto_coordinateTime`, `tendsto_observedFrequency`, `radius_deriv_neg_of_causal`, `junction_oppenheimerSnyder`, `secondFundamental_closedInterior_ne_lemaitre`, `ComovingData.ofSphere`, `ComovingData.IsSpherical`, `exists_not_isSpherical`, `isSpherical_lemaitre`, `isSpherical_dustInterior`, `isSpherical_closedInterior` | [OrthogonalSlicing](../ProjectAinos/SmoothGeometry/Lorentzian/OrthogonalSlicing.lean), [Collapse](../ProjectAinos/GeneralRelativity/Collapse.lean) |
+| Weak junction and event horizon | `CoordinateMetric.einsteinOf_pullback`, `WeakJunction.weakEinstein`, `weakEinstein_glue`, `isWeakEinstein_glue`, `contDiffOn_glue_iff_secondFundamental`, `CollapseJunction.junction_adapted`, `contDiffOn_glue_iff_junction`, `isWeakEinstein_oppenheimerSnyder`, `IsAdmissibleMetric`, `IsWeakEinsteinSolution`, `isWeakEinsteinSolution_oppenheimerSnyder`, `exists_surface_layer`, `CollapseHorizon.osForm`, `IsFutureCausalCurve`, `RadiallyEscapes`, `escapeSet`, `horizonRadius`, `horizon_generator`, `escapeSet_eq`, `eventHorizon_eq` | [CoordinatePullback](../ProjectAinos/SmoothGeometry/Lorentzian/CoordinatePullback.lean) · [WeakJunction](../ProjectAinos/SmoothGeometry/Lorentzian/WeakJunction.lean) · [CollapseJunction](../ProjectAinos/GeneralRelativity/CollapseJunction.lean) · [CollapseHorizon](../ProjectAinos/GeneralRelativity/CollapseHorizon.lean) |
+| Comoving spherical metric | `ComovingSphere.Data`, `Data.metric`, `Data.isSynchronous`, `Data.isOrthogonalSlicing`, `Data.coefficients_eq_of_eq`, `Data.coefficients_three` | [ComovingSphere](../ProjectAinos/GeneralRelativity/ComovingSphere.lean) |
+| Dust collapse | `Tolman.Data.toComovingSphere`, `Tolman.metric`, `isEinstein_iff`, `Equations.density_nonneg_iff`, `solution_parabolic`, `solution_elliptic`, `solution_hyperbolic`, `tendsto_radius_zero`, `lemaitre_eq`, `matching_exterior` | [Tolman](../ProjectAinos/GeneralRelativity/Tolman.lean) |
 | Post-Newtonian motion | `PostNewtonian.PostNewtonianMetricFamily`, `postNewtonianAcceleration`, `acceleration_error`, `geodesic_acceleration_error`, `lagrangian`, `eulerLagrange_acceleration_error` | [PostNewtonian](../ProjectAinos/GeneralRelativity/PostNewtonian.lean) |
 | EIH Lagrangian and the dust field | `EinsteinInfeldHoffmann.eihLagrangian`, `eulerLagrange_eihLagrangian_eq_test`, `eulerLagrange_acceleration_error`, `eihLagrangian_perm`, `tendsto_eihLagrangian`, `eulerLagrange_testMass`, `PostNewtonianRicci.abs_ricciOf_pnCoefficient_sub_le`, `PostNewtonianSources.superPotential_coordLaplacian`, `hasDerivAt_newtonPotential_continuity`, `PostNewtonianDust.SmoothDust`, `SmoothDust.gauge`, `vector_eq`, `scalar_eq`, `SmoothDust.abs_ricciOf_sub_dustSource_le`, `exists_smoothDust` | [EinsteinInfeldHoffmann](../ProjectAinos/GeneralRelativity/EinsteinInfeldHoffmann.lean) · [PostNewtonianField](../ProjectAinos/GeneralRelativity/PostNewtonianField.lean) · [PostNewtonianRicci](../ProjectAinos/GeneralRelativity/PostNewtonianRicci.lean) · [PostNewtonianSources](../ProjectAinos/GeneralRelativity/PostNewtonianSources.lean) · [PostNewtonianDust](../ProjectAinos/GeneralRelativity/PostNewtonianDust.lean) |
 | Reconstruction of perturbations | `ScalarVectorTensor.symbolEq_iff`, `Fourier.IsWeightedAmplitude`, `ae_eq_zero_of_fourier_eq_zero`, `IsWeightedData.linearizedEinsteinDust_iff`, `linearizedEinsteinDust_iff_split`, `fieldOf_eq_add`, `HasIntegrableSpectrum.reconstruction`, `linearizedEinsteinDust_gaugeData`, `scalarAmp_mem_scalar`, `vectorGauge_solution`, `CurvedScalarSeries.scalarSystemAt_tsum_iff`, `closedHarmonic_coeff_eq_zero`, `eq_zero_of_chartPair`, `IsClosedExpandable.scalarSystemAt_slice_iff`, `exists_isClosedExpandable_infinite`, `open_zonal_scalarSystemAt_slice_iff` | [ScalarVectorTensor](../ProjectAinos/SmoothGeometry/Tensor/ScalarVectorTensor.lean) · [WeightedSynthesis](../ProjectAinos/SmoothGeometry/Fourier/WeightedSynthesis.lean) · [PerturbationReconstructionGeneral](../ProjectAinos/GeneralRelativity/PerturbationReconstructionGeneral.lean) · [CurvedScalarSeries](../ProjectAinos/GeneralRelativity/CurvedScalarSeries.lean) · [CurvedScalarCompleteness](../ProjectAinos/GeneralRelativity/CurvedScalarCompleteness.lean) · [CurvedOpenSynthesis](../ProjectAinos/GeneralRelativity/CurvedOpenSynthesis.lean) |
 | Cosmological perturbations | `CosmologicalPerturbation.ricci_synchronous_deriv`, `scalarMode_iff`, `densityContrast_growing`, `densityContrast_decaying`, `gaugeMode`, `tensorMode_iff`, `vectorMode_decay` | [CosmologicalPerturbation](../ProjectAinos/GeneralRelativity/CosmologicalPerturbation.lean) |
 | The oscillating regime | `BKL.bounce_kasnerExponents`, `bklMap`, `TypeII.Data.isVacuum_iff`, `TypeII.solution`, `TypeII.tendsto_exponents`, `TypeII.abs_exponents_sub_le` | [BKL](../ProjectAinos/GeneralRelativity/BKL.lean) |
 
-The typed examples are in `checks/CollapseAPI.lean`, `checks/CollapseHorizonAPI.lean`, `checks/TolmanAPI.lean`,
+The typed examples are in `checks/CollapseAPI.lean`, `checks/CollapseHorizonAPI.lean`, `checks/ComovingSphereAPI.lean`, `checks/TolmanAPI.lean`,
 `checks/PostNewtonianAPI.lean`, `checks/EinsteinInfeldHoffmannAPI.lean`, `checks/PostNewtonianDustAPI.lean`,
 `checks/PerturbationReconstructionAPI.lean`, `checks/PerturbationReconstructionGeneralAPI.lean`,
 `checks/CurvedScalarSeriesAPI.lean`, `checks/CurvedScalarCompletenessAPI.lean`, `checks/CosmologicalPerturbationAPI.lean` and `checks/BKLAPI.lean`.

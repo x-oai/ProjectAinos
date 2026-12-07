@@ -1072,6 +1072,116 @@ example (hM : 0 < M) {I : Set ℝ} {hI : IsOpen I} {a : ℝ → ℝ} {ha : ContD
       (closedInterior I hI a ha hpos).metric.secondFundamental 1 ε xI :=
   secondFundamental_closedInterior_ne_lemaitre hM hxL hxI hθ h hε
 
+/-! The common constructor `ComovingSphere.Data` and the spherical contract. -/
+
+example {D₁ D₂ : ComovingData} (hdom : D₁.domain = D₂.domain) (hA : D₁.A = D₂.A)
+    (hr : D₁.r = D₂.r) :
+    D₁ = D₂ :=
+  ComovingData.ext hdom hA hr
+
+example (S : ComovingSphere.Data) :
+    ComovingData :=
+  ComovingData.ofSphere S
+
+example (S : ComovingSphere.Data) (x : MinkowskiModel 3) :
+    (ComovingData.ofSphere S).A x = S.A (x 0) (x 1) ∧
+      (ComovingData.ofSphere S).r x = S.r (x 0) (x 1) ∧
+        (ComovingData.ofSphere S).domain = S.domain :=
+  ⟨rfl, rfl, rfl⟩
+
+example (S : ComovingSphere.Data) :
+    (ComovingData.ofSphere S).coefficients = S.coefficients :=
+  ComovingData.coefficients_ofSphere S
+
+example (S : ComovingSphere.Data) :
+    (ComovingData.ofSphere S).metric = S.metric :=
+  ComovingData.metric_ofSphere S
+
+example (D : ComovingData) :
+    D.IsSpherical ↔ ∃ S : ComovingSphere.Data, D = ComovingData.ofSphere S :=
+  Iff.rfl
+
+example {D : ComovingData} (hD : D.IsSpherical) {x y : MinkowskiModel 3} (h0 : x 0 = y 0)
+    (h1 : x 1 = y 1) (h2 : x 2 = y 2) :
+    D.coefficients x = D.coefficients y :=
+  hD.coefficients_eq_of_eq h0 h1 h2
+
+example :
+    ∃ D : ComovingData, ¬ D.IsSpherical :=
+  exists_not_isSpherical
+
+example (hM : 0 < M) {p : ℝ × ℝ} (hp : p.1 < p.2) :
+    0 < 9 / 2 * M * (p.2 - p.1) ^ 2 :=
+  lemaitreBase_pos' hM hp
+
+example (hM : 0 < M) :
+    ContDiffOn ℝ ∞ (fun p : ℝ × ℝ => (9 / 2 * M * (p.2 - p.1) ^ 2) ^ (1 / 3 : ℝ))
+      {p | p.1 < p.2} :=
+  contDiffOn_lemaitreRadius' hM
+
+example (hM : 0 < M) :
+    ComovingSphere.Data :=
+  lemaitreSphere hM
+
+example (hM : 0 < M) (τ R : ℝ) :
+    (lemaitreSphere hM).S = {p | p.1 < p.2} ∧
+      (lemaitreSphere hM).A τ R = 2 * M / (9 / 2 * M * (R - τ) ^ 2) ^ (1 / 3 : ℝ) ∧
+        (lemaitreSphere hM).r τ R = (9 / 2 * M * (R - τ) ^ 2) ^ (1 / 3 : ℝ) :=
+  ⟨rfl, rfl, rfl⟩
+
+example (hM : 0 < M) :
+    lemaitre hM = ComovingData.ofSphere (lemaitreSphere hM) :=
+  lemaitre_eq_ofSphere hM
+
+example (hM : 0 < M) :
+    (lemaitre hM).IsSpherical :=
+  isSpherical_lemaitre hM
+
+-- The contract with concrete data: the Lemaître coefficients do not depend on the azimuth.
+example (hM : 0 < M) (x : MinkowskiModel 3) (φ : ℝ) :
+    (lemaitre hM).coefficients x = (lemaitre hM).coefficients (Function.update x 3 φ) :=
+  (isSpherical_lemaitre hM).coefficients_eq_of_eq (by simp) (by simp) (by simp)
+
+example (hτc : 0 < τc) :
+    ComovingSphere.Data :=
+  dustSphere hτc
+
+example (hτc : 0 < τc) (τ χ : ℝ) :
+    (dustSphere hτc).S = {p | p.1 < τc ∧ 0 < p.2} ∧
+      (dustSphere hτc).A τ χ = dustScale τc τ ^ 2 ∧
+        (dustSphere hτc).r τ χ = dustScale τc τ * χ :=
+  ⟨rfl, rfl, rfl⟩
+
+example (hτc : 0 < τc) :
+    dustInterior hτc = ComovingData.ofSphere (dustSphere hτc) :=
+  dustInterior_eq_ofSphere hτc
+
+example (hτc : 0 < τc) :
+    (dustInterior hτc).IsSpherical :=
+  isSpherical_dustInterior hτc
+
+example (I : Set ℝ) (hI : IsOpen I) (a : ℝ → ℝ) (ha : ContDiffOn ℝ ∞ a I)
+    (hpos : ∀ τ ∈ I, 0 < a τ) :
+    ComovingSphere.Data :=
+  closedSphere I hI a ha hpos
+
+example (I : Set ℝ) (hI : IsOpen I) (a : ℝ → ℝ) (ha : ContDiffOn ℝ ∞ a I)
+    (hpos : ∀ τ ∈ I, 0 < a τ) (τ χ : ℝ) :
+    (closedSphere I hI a ha hpos).S = {p | p.1 ∈ I ∧ 0 < p.2 ∧ p.2 < π} ∧
+      (closedSphere I hI a ha hpos).A τ χ = a τ ^ 2 ∧
+        (closedSphere I hI a ha hpos).r τ χ = a τ * Real.sin χ :=
+  ⟨rfl, rfl, rfl⟩
+
+example (I : Set ℝ) (hI : IsOpen I) (a : ℝ → ℝ) (ha : ContDiffOn ℝ ∞ a I)
+    (hpos : ∀ τ ∈ I, 0 < a τ) :
+    closedInterior I hI a ha hpos = ComovingData.ofSphere (closedSphere I hI a ha hpos) :=
+  closedInterior_eq_ofSphere I hI a ha hpos
+
+example (I : Set ℝ) (hI : IsOpen I) (a : ℝ → ℝ) (ha : ContDiffOn ℝ ∞ a I)
+    (hpos : ∀ τ ∈ I, 0 < a τ) :
+    (closedInterior I hI a ha hpos).IsSpherical :=
+  isSpherical_closedInterior I hI a ha hpos
+
 end ProjectAinos.GeneralRelativity.Collapse
 
 end Collapse

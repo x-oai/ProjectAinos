@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 module
 
+public import ProjectAinos.GeneralRelativity.ComovingSphere
 public import ProjectAinos.GeneralRelativity.SchwarzschildOrbit
 public import ProjectAinos.GeneralRelativity.EddingtonFinkelstein
 public import ProjectAinos.GeneralRelativity.FLRW
@@ -45,8 +46,12 @@ exterior Schwarzschild co-ordinates `(t, r, θ, φ)` of `SchwarzschildExterior`.
   radial light rays (`outgoingRay`, `isGeodesicOn_outgoingRay`, `form_outgoingRay_velocity`), the
   ratio of the frequency received by a static observer (`observedFrequency`, §88) to the frequency
   emitted by the falling surface (`emittedFrequency`, `ω = −g(u, k)`) tends to `0` as `τ → τ_h`.
-* `ComovingData`: the centrally symmetric metrics `−dτ² + e^λ dR² + r² dΩ²` of a comoving frame
-  (Landau–Lifshitz, (103.1)), synchronous and orthogonally sliced by the shells `R = const`, with
+* `ComovingData`: the metrics `−dτ² + e^λ dR² + r² dΩ²` of a comoving frame (Landau–Lifshitz,
+  (103.1)), synchronous and orthogonally sliced by the shells `R = const`. Its coefficients may
+  depend on all four co-ordinates (`exists_not_isSpherical`); the centrally symmetric data, whose
+  coefficients are functions of `(τ, R)`, are the image of `ComovingData.ofSphere` of the common
+  constructor `ComovingSphere.Data` (`ComovingData.IsSpherical`), which also gives `Tolman.metric`.
+  The shell formulas hold for the broader class, with
   the induced metric `−dτ² + r² dΩ²` and the second fundamental form
   `ε (∂_R r/e^{λ/2}) r dΩ²` of a shell (`ComovingData.inducedMetric_eq`,
   `ComovingData.secondFundamental_eq`); two shells match when their areal radii and their rates
@@ -1480,10 +1485,15 @@ theorem advancedFall_properTime (hM : 0 < M) (hr : 2 * M < r₀) {θ₀ : ℝ} (
 
 /-! ### Centrally symmetric metrics in a comoving frame -/
 
-/-- **The data of a centrally symmetric metric in a comoving synchronous frame**
+/-- **The data of a metric in a comoving synchronous frame with round shells**
 `ds² = −dτ² + e^λ dR² + r² (dθ² + sin²θ dφ²)` (Landau–Lifshitz, (103.1)), in the co-ordinates
 `(τ, R, θ, φ)`: an open domain where `sin θ > 0`, the coefficient `A = e^λ` and the areal
-radius `r`, smooth and positive on the domain. -/
+radius `r`, smooth and positive on the domain.
+
+The coefficients may depend on all four co-ordinates, so the class is broader than the centrally
+symmetric metrics (`exists_not_isSpherical`); those are the data `ofSphere` of
+`ComovingSphere.Data` (`IsSpherical`). The shell formulas below hold for the broader class. -/
+@[ext]
 structure ComovingData where
   /-- The domain of the co-ordinates `(τ, R, θ, φ)`. -/
   domain : Opens (MinkowskiModel 3)
@@ -1631,7 +1641,72 @@ theorem inducedMetric_eq_iff {D₁ D₂ : ComovingData} {x₁ x₂ : MinkowskiMo
   · intro h
     rw [h]
 
+/-- **The centrally symmetric comoving data** of the common constructor `ComovingSphere.Data`,
+whose coefficients are functions of `(τ, R)`. -/
+def ofSphere (S : ComovingSphere.Data) : ComovingData where
+  domain := S.domain
+  A x := S.A (x 0) (x 1)
+  r x := S.r (x 0) (x 1)
+  contDiffOn_A := ComovingSphere.Data.contDiffOn_lift S.contDiffOn_A
+  contDiffOn_r := ComovingSphere.Data.contDiffOn_lift S.contDiffOn_r
+  A_pos _ hx := S.A_pos _ (ComovingSphere.Data.mem_S hx)
+  r_pos _ hx := S.r_pos _ (ComovingSphere.Data.mem_S hx)
+  sin_pos _ hx := ComovingSphere.Data.sin_pos_of_mem hx
+
+theorem coefficients_ofSphere (S : ComovingSphere.Data) :
+    (ofSphere S).coefficients = S.coefficients :=
+  rfl
+
+/-- The metric of `ofSphere S` is the metric of the common constructor. -/
+theorem metric_ofSphere (S : ComovingSphere.Data) : (ofSphere S).metric = S.metric :=
+  rfl
+
+/-- **The spherical contract**: the data come from coefficients `A(τ, R)` and `r(τ, R)` of the
+time and the shell label only. -/
+def IsSpherical : Prop :=
+  ∃ S : ComovingSphere.Data, D = ofSphere S
+
+/-- Centrally symmetric data have the same coefficients at two points with the same `(τ, R, θ)`. -/
+theorem IsSpherical.coefficients_eq_of_eq {D : ComovingData} (hD : D.IsSpherical)
+    {x y : MinkowskiModel 3} (h0 : x 0 = y 0) (h1 : x 1 = y 1) (h2 : x 2 = y 2) :
+    D.coefficients x = D.coefficients y := by
+  obtain ⟨S, rfl⟩ := hD
+  exact S.coefficients_eq_of_eq h0 h1 h2
+
 end ComovingData
+
+/-- **The class of comoving data is broader than the centrally symmetric metrics**: on
+`τ < 1`, `R > 0`, `0 < θ < π`, the data `A = e^φ`, `r = 1` are comoving data whose radial
+coefficient changes with the azimuth. -/
+theorem exists_not_isSpherical : ∃ D : ComovingData, ¬ D.IsSpherical := by
+  let U : Opens (MinkowskiModel 3) :=
+    ⟨{x | x 0 < 1 ∧ 0 < x 1 ∧ 0 < x 2 ∧ x 2 < π},
+      (isOpen_lt (continuous_apply 0) continuous_const).inter
+        ((isOpen_lt continuous_const (continuous_apply 1)).inter
+          ((isOpen_lt continuous_const (continuous_apply 2)).inter
+            (isOpen_lt (continuous_apply 2) continuous_const)))⟩
+  refine ⟨{ domain := U
+            A := fun x => Real.exp (x 3)
+            r := fun _ => 1
+            contDiffOn_A := (Real.contDiff_exp.comp (contDiff_apply ℝ (fun _ => ℝ) 3)).contDiffOn
+            contDiffOn_r := contDiffOn_const
+            A_pos := fun _ _ => Real.exp_pos _
+            r_pos := fun _ _ => one_pos
+            sin_pos := fun _ hx => Real.sin_pos_of_pos_of_lt_pi hx.2.2.1 hx.2.2.2 }, ?_⟩
+  rintro ⟨S, hS⟩
+  have hA := congrArg ComovingData.A hS
+  -- the points `0` and `e₃` have the same `(τ, R)` but different azimuths
+  have h0 : Real.exp ((0 : MinkowskiModel 3) 3) = S.A ((0 : MinkowskiModel 3) 0)
+      ((0 : MinkowskiModel 3) 1) := congrFun hA 0
+  have h1 : Real.exp ((Pi.single 3 1 : MinkowskiModel 3) 3) =
+      S.A ((Pi.single 3 1 : MinkowskiModel 3) 0) ((Pi.single 3 1 : MinkowskiModel 3) 1) :=
+    congrFun hA _
+  have key : Real.exp ((0 : MinkowskiModel 3) 3) =
+      Real.exp ((Pi.single 3 1 : MinkowskiModel 3) 3) := by
+    rw [h0, h1]
+    simp
+  simp only [Pi.zero_apply, Pi.single_eq_same, Real.exp_zero] at key
+  linarith [Real.add_one_lt_exp (one_ne_zero : (1 : ℝ) ≠ 0)]
 
 /-! ### The Lemaître chart -/
 
@@ -1713,6 +1788,40 @@ def lemaitre (hM : 0 < M) : ComovingData where
   A_pos x hx := div_pos (by positivity) (lemaitreRadius_pos hM hx.1)
   r_pos x hx := lemaitreRadius_pos hM hx.1
   sin_pos x hx := Real.sin_pos_of_pos_of_lt_pi hx.2.1 hx.2.2
+
+/-- `(9/2) M (R − τ)² > 0` on `R > τ`, in the co-ordinates `(τ, R)`. -/
+theorem lemaitreBase_pos' (hM : 0 < M) {p : ℝ × ℝ} (hp : p.1 < p.2) :
+    0 < 9 / 2 * M * (p.2 - p.1) ^ 2 := by
+  have : 0 < p.2 - p.1 := sub_pos.mpr hp
+  positivity
+
+/-- The Lemaître radius is smooth on `R > τ`, as a function of `(τ, R)`. -/
+theorem contDiffOn_lemaitreRadius' (hM : 0 < M) :
+    ContDiffOn ℝ ∞ (fun p : ℝ × ℝ => (9 / 2 * M * (p.2 - p.1) ^ 2) ^ (1 / 3 : ℝ))
+      {p | p.1 < p.2} :=
+  (contDiff_const.mul ((contDiff_snd.sub contDiff_fst).pow 2)).contDiffOn.rpow_const_of_ne
+    fun _ hp => (lemaitreBase_pos' hM hp).ne'
+
+/-- The Lemaître chart as data of the common constructor `ComovingSphere.Data`: `A = 2M/r` and
+`r = ((9/2) M (R − τ)²)^{1/3}` on `R > τ`. -/
+def lemaitreSphere (hM : 0 < M) : ComovingSphere.Data where
+  S := {p | p.1 < p.2}
+  A τ R := 2 * M / (9 / 2 * M * (R - τ) ^ 2) ^ (1 / 3 : ℝ)
+  r τ R := (9 / 2 * M * (R - τ) ^ 2) ^ (1 / 3 : ℝ)
+  isOpen_S := isOpen_lt continuous_fst continuous_snd
+  contDiffOn_A := contDiffOn_const.fun_div (contDiffOn_lemaitreRadius' hM) fun _ hp =>
+    (Real.rpow_pos_of_pos (lemaitreBase_pos' hM hp) _).ne'
+  contDiffOn_r := contDiffOn_lemaitreRadius' hM
+  A_pos _ hp := div_pos (by positivity) (Real.rpow_pos_of_pos (lemaitreBase_pos' hM hp) _)
+  r_pos _ hp := Real.rpow_pos_of_pos (lemaitreBase_pos' hM hp) _
+
+/-- The Lemaître chart is centrally symmetric: its data come from the common constructor. -/
+theorem lemaitre_eq_ofSphere (hM : 0 < M) :
+    lemaitre hM = ComovingData.ofSphere (lemaitreSphere hM) :=
+  rfl
+
+theorem isSpherical_lemaitre (hM : 0 < M) : (lemaitre hM).IsSpherical :=
+  ⟨_, lemaitre_eq_ofSphere hM⟩
 
 /-- The Lemaître shells have the energy `∂_R r/e^{λ/2} = 1` per unit mass: they fall from rest at
 infinity (`f = 0` in (103.2)). -/
@@ -2034,6 +2143,31 @@ def dustInterior (hτc : 0 < τc) : ComovingData where
   r_pos _ hx := mul_pos (dustScale_pos hτc hx.1) hx.2.1
   sin_pos _ hx := Real.sin_pos_of_pos_of_lt_pi hx.2.2.1 hx.2.2.2
 
+/-- The flat dust ball as data of the common constructor `ComovingSphere.Data`: `A = a²` and
+`r = a χ` on `τ < τ_c`, `χ > 0`. -/
+def dustSphere (hτc : 0 < τc) : ComovingSphere.Data where
+  S := {p | p.1 < τc ∧ 0 < p.2}
+  A τ _ := dustScale τc τ ^ 2
+  r τ χ := dustScale τc τ * χ
+  isOpen_S := (isOpen_lt continuous_fst continuous_const).inter
+    (isOpen_lt continuous_const continuous_snd)
+  contDiffOn_A :=
+    ((contDiffOn_dustScale hτc).comp contDiff_fst.contDiffOn fun _ hp => hp.1).pow 2
+  contDiffOn_r := ((contDiffOn_dustScale hτc).comp contDiff_fst.contDiffOn
+    fun _ hp => hp.1).mul contDiff_snd.contDiffOn
+  A_pos _ hp := pow_pos (dustScale_pos hτc hp.1) 2
+  r_pos _ hp := mul_pos (dustScale_pos hτc hp.1) hp.2
+
+/-- The flat dust ball is centrally symmetric: its data come from the common constructor. -/
+theorem dustInterior_eq_ofSphere (hτc : 0 < τc) :
+    dustInterior hτc = ComovingData.ofSphere (dustSphere hτc) :=
+  ComovingData.ext (by
+    ext x
+    exact ⟨fun h => ⟨⟨h.1, h.2.1⟩, h.2.2⟩, fun h => ⟨h.1.1, h.1.2, h.2⟩⟩) rfl rfl
+
+theorem isSpherical_dustInterior (hτc : 0 < τc) : (dustInterior hτc).IsSpherical :=
+  ⟨_, dustInterior_eq_ofSphere hτc⟩
+
 /-- The comoving dust shells have the energy `∂_χ r/e^{λ/2} = 1` per unit mass, the value `f = 0`
 of the flat model. -/
 theorem shellEnergy_dustInterior (hτc : 0 < τc) {x : MinkowskiModel 3}
@@ -2339,6 +2473,35 @@ def closedInterior (I : Set ℝ) (hI : IsOpen I) (a : ℝ → ℝ) (ha : ContDif
   A_pos _ hx := pow_pos (hpos _ hx.1) 2
   r_pos _ hx := mul_pos (hpos _ hx.1) (Real.sin_pos_of_pos_of_lt_pi hx.2.1 hx.2.2.1)
   sin_pos _ hx := Real.sin_pos_of_pos_of_lt_pi hx.2.2.2.1 hx.2.2.2.2
+
+/-- The closed model as data of the common constructor `ComovingSphere.Data`: `A = a²` and
+`r = a sin χ` on `τ ∈ I`, `0 < χ < π`. -/
+def closedSphere (I : Set ℝ) (hI : IsOpen I) (a : ℝ → ℝ) (ha : ContDiffOn ℝ ∞ a I)
+    (hpos : ∀ τ ∈ I, 0 < a τ) : ComovingSphere.Data where
+  S := {p | p.1 ∈ I ∧ 0 < p.2 ∧ p.2 < π}
+  A τ _ := a τ ^ 2
+  r τ χ := a τ * Real.sin χ
+  isOpen_S := (hI.preimage continuous_fst).inter
+    ((isOpen_lt continuous_const continuous_snd).inter (isOpen_lt continuous_snd continuous_const))
+  contDiffOn_A := (ha.comp contDiff_fst.contDiffOn fun _ hp => hp.1).pow 2
+  contDiffOn_r := (ha.comp contDiff_fst.contDiffOn fun _ hp => hp.1).mul
+    (Real.contDiff_sin.comp contDiff_snd).contDiffOn
+  A_pos _ hp := pow_pos (hpos _ hp.1) 2
+  r_pos _ hp := mul_pos (hpos _ hp.1) (Real.sin_pos_of_pos_of_lt_pi hp.2.1 hp.2.2)
+
+/-- The closed model is centrally symmetric: its data come from the common constructor. -/
+theorem closedInterior_eq_ofSphere (I : Set ℝ) (hI : IsOpen I) (a : ℝ → ℝ)
+    (ha : ContDiffOn ℝ ∞ a I) (hpos : ∀ τ ∈ I, 0 < a τ) :
+    closedInterior I hI a ha hpos = ComovingData.ofSphere (closedSphere I hI a ha hpos) :=
+  ComovingData.ext (by
+    ext x
+    exact ⟨fun h => ⟨⟨h.1, h.2.1, h.2.2.1⟩, h.2.2.2⟩,
+      fun h => ⟨h.1.1, h.1.2.1, h.1.2.2, h.2⟩⟩) rfl rfl
+
+theorem isSpherical_closedInterior (I : Set ℝ) (hI : IsOpen I) (a : ℝ → ℝ)
+    (ha : ContDiffOn ℝ ∞ a I) (hpos : ∀ τ ∈ I, 0 < a τ) :
+    (closedInterior I hI a ha hpos).IsSpherical :=
+  ⟨_, closedInterior_eq_ofSphere I hI a ha hpos⟩
 
 /-- The shells of the closed model have the rate `∂_χ r/e^{λ/2} = cos χ`, that is `f = −sin²χ` in
 (103.2): they are bound. -/

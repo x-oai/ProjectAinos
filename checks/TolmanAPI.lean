@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 module
 import ProjectAinos.GeneralRelativity.Tolman
+import Mathlib.Tactic.FinCases
 
 /-! Public consumers of the collapse of a dustlike sphere (Landau–Lifshitz §103): the synchronous
 metric of Tolman with its curvature, the equivalence of the Einstein equations with dust to the
@@ -36,6 +37,23 @@ variable (D : Data)
 example :
     Opens E :=
   domain D
+
+example :
+    ComovingSphere.Data :=
+  D.toComovingSphere
+
+example (τ R : ℝ) :
+    D.toComovingSphere.S = D.S ∧ D.toComovingSphere.A τ R = Real.exp (D.lam τ R) ∧
+      D.toComovingSphere.r τ R = D.r τ R :=
+  ⟨rfl, rfl, rfl⟩
+
+example :
+    domain D = D.toComovingSphere.domain :=
+  rfl
+
+example :
+    metric D = D.toComovingSphere.metric :=
+  rfl
 
 variable {D} {x : E}
 
@@ -111,8 +129,25 @@ example (i : Fin 4) :
   contDiffOn_coefficients i
 
 example :
+    coefficients D = D.toComovingSphere.coefficients :=
+  coefficients_eq
+
+example :
     CoordinateMetric .timeNegative 3 (domain D) :=
   metric D
+
+example :
+    metric D = ofDiagonal (coefficients D) contDiffOn_coefficients
+      (fun x _ => by
+        simp only [coefficients, LorentzConvention.timeSign_timeNegative, Matrix.cons_val_zero]
+        norm_num)
+      (fun x hx α => by
+        fin_cases α
+        · simp [coefficients, Real.exp_pos]
+        · simpa [coefficients] using pow_pos (r_pos_of_mem hx) 2
+        · simpa [coefficients] using
+            mul_pos (pow_pos (r_pos_of_mem hx) 2) (pow_pos (sin_pos_of_mem hx) 2)) :=
+  metric_eq_ofDiagonal
 
 example (y : E) :
     (metric D).coefficient y = Matrix.diagonal (coefficients D y) :=

@@ -156,6 +156,7 @@ public import ProjectAinos.GeneralRelativity.ClockExamples
 public import ProjectAinos.GeneralRelativity.Collapse
 public import ProjectAinos.GeneralRelativity.CollapseHorizon
 public import ProjectAinos.GeneralRelativity.CollapseJunction
+public import ProjectAinos.GeneralRelativity.ComovingSphere
 public import ProjectAinos.GeneralRelativity.CoordinateTime
 public import ProjectAinos.GeneralRelativity.CosmologicalModels
 public import ProjectAinos.GeneralRelativity.CosmologicalPerturbation

@@ -5,7 +5,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 module
 
 public import ProjectAinos.GeneralRelativity.LinearizedRadiation
-public import ProjectAinos.GeneralRelativity.Kerr
+public import ProjectAinos.GeneralRelativity.KerrCoefficients
 public import ProjectAinos.Electrodynamics.Multipole
 public import ProjectAinos.SmoothGeometry.Lorentzian.PseudotensorFlux
 import Mathlib.Tactic

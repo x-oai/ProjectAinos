@@ -1388,23 +1388,17 @@ theorem pointBump_one_eq :
     pointBump 1 = (⟨1 / 2, 1, by norm_num, by norm_num⟩ : ContDiffBump (0 : E3)).normed volume := by
   simp only [pointBump, zero_lt_one, ↓reduceDIte]
 
-theorem contDiff_pointBump_one : ContDiff ℝ ∞ (pointBump 1) := by
-  rw [pointBump_one_eq]
-  exact ContDiffBump.contDiff_normed _
+theorem contDiff_pointBump_one : ContDiff ℝ ∞ (pointBump 1) :=
+  unitProfile_pointBump_one.contDiff
 
-theorem pointBump_one_eq_zero {z : E3} (hz : 1 < ‖z‖) : pointBump 1 z = 0 := by
-  rw [pointBump_one_eq]
-  refine Function.notMem_support.mp fun hmem => ?_
-  rw [ContDiffBump.support_normed_eq, mem_ball_zero_iff] at hmem
-  exact absurd hz (not_lt.mpr hmem.le)
+theorem pointBump_one_eq_zero {z : E3} (hz : 1 < ‖z‖) : pointBump 1 z = 0 :=
+  unitProfile_pointBump_one.eq_zero z hz
 
-theorem pointBump_one_neg (z : E3) : pointBump 1 (-z) = pointBump 1 z := by
-  rw [pointBump_one_eq]
-  exact ContDiffBump.normed_neg _ z
+theorem pointBump_one_neg (z : E3) : pointBump 1 (-z) = pointBump 1 z :=
+  unitProfile_pointBump_one.even z
 
-theorem integral_pointBump_one : ∫ z, pointBump 1 z = 1 := by
-  rw [pointBump_one_eq]
-  exact ContDiffBump.integral_normed _
+theorem integral_pointBump_one : ∫ z, pointBump 1 z = 1 :=
+  unitProfile_pointBump_one.integral_eq_one
 
 /-- **The instance of the self-force expansion**: the normalized bump of radius one, oscillating
 along `R(s) = sin s · e₁`, satisfies the hypotheses of `selfForce_expansion`; its self-force is
@@ -1418,14 +1412,14 @@ theorem selfForce_expansion_oscillating (e : ℝ) :
         (-(κ ^ 2 * ∑ k, selfMass e (pointBump 1) i k * deriv (deriv oscillatingPath) (κ * t) k) +
           2 / 3 * (e ^ 2 / (4 * π)) * (κ ^ 3 * deriv^[3] oscillatingPath (κ * t) i))| ≤
         C * κ ^ 4 := by
-  obtain ⟨M, hM⟩ := exists_dampingBounds_of_periodic e contDiff_pointBump_one
-    (fun z hz => pointBump_one_eq_zero hz) contDiff_oscillatingPath norm_oscillatingPath_le
-    (by positivity) periodic_oscillatingPath
+  have hη := unitProfile_pointBump_one
+  obtain ⟨M, hM⟩ := exists_dampingBounds_of_periodic e hη.contDiff hη.eq_zero
+    contDiff_oscillatingPath norm_oscillatingPath_le (by positivity) periodic_oscillatingPath
   refine ⟨(∫ z, |e * pointBump 1 z|) * (M * (2 * (1 + 1)) ^ 6 / 72 + M * (2 * (1 + 1)) ^ 4 / 6 +
     1 * (M * (2 * (1 + 1)) ^ 4)), fun κ hκ t i => ?_⟩
-  have H := selfForce_expansion e contDiff_pointBump_one zero_le_one
-    (fun z hz => pointBump_one_eq_zero hz) pointBump_one_neg integral_pointBump_one
-    contDiff_oscillatingPath norm_oscillatingPath_le norm_deriv_oscillatingPath_le hM hκ t i
+  have H := selfForce_expansion e hη.contDiff hη.radius_nonneg hη.eq_zero hη.even
+    hη.integral_eq_one contDiff_oscillatingPath norm_oscillatingPath_le
+    norm_deriv_oscillatingPath_le hM hκ t i
   exact H.trans (le_of_eq (by ring))
 
 /-! ### The work of the damping force -/

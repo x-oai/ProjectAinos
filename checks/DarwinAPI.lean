@@ -440,6 +440,55 @@ example {f : ℝ × E3 → ℝ} (hf : ContDiff ℝ 1 f) {a M : ℝ} (ha : 0 ≤ 
       ≤ M * (ρ + a) ^ 3 / 3 * κ :=
   abs_retardedIntegral_slow_sub_newton_le hf ha hs hM hκ t hx
 
+section UnitProfile
+
+example (b : ℝ) (η : E3 → ℝ) :
+    Prop :=
+  UnitProfile b η
+
+example {b : ℝ} {η : E3 → ℝ} (hc : ContDiff ℝ ∞ η) (h0 : ∀ z, 0 ≤ η z)
+    (hs : ∀ z : E3, b < ‖z‖ → η z = 0) (he : ∀ z, η (-z) = η z) (h1 : ∫ z, η z = 1) :
+    UnitProfile b η :=
+  ⟨hc, h0, hs, he, h1⟩
+
+example {b : ℝ} {η : E3 → ℝ} (hη : UnitProfile b η) :
+    ContDiff ℝ ∞ η :=
+  hη.contDiff
+
+example {b : ℝ} {η : E3 → ℝ} (hη : UnitProfile b η) :
+    ∀ z, 0 ≤ η z :=
+  hη.nonneg
+
+example {b : ℝ} {η : E3 → ℝ} (hη : UnitProfile b η) :
+    ∀ z : E3, b < ‖z‖ → η z = 0 :=
+  hη.eq_zero
+
+example {b : ℝ} {η : E3 → ℝ} (hη : UnitProfile b η) :
+    ∀ z, η (-z) = η z :=
+  hη.even
+
+example {b : ℝ} {η : E3 → ℝ} (hη : UnitProfile b η) :
+    ∫ z, η z = 1 :=
+  hη.integral_eq_one
+
+example {b : ℝ} {η : E3 → ℝ} (hη : UnitProfile b η) :
+    Continuous η :=
+  hη.continuous
+
+example {b : ℝ} {η : E3 → ℝ} (hη : UnitProfile b η) :
+    HasCompactSupport η :=
+  hη.hasCompactSupport
+
+example {b : ℝ} {η : E3 → ℝ} (hη : UnitProfile b η) :
+    0 ≤ b :=
+  hη.radius_nonneg
+
+example {b : ℝ} {η : E3 → ℝ} (hη : UnitProfile b η) :
+    ∃ x, 0 < η x :=
+  hη.exists_pos
+
+end UnitProfile
+
 end ProjectAinos.SmoothGeometry.Wave
 
 end SlowSource
@@ -834,6 +883,23 @@ example {η : ℝ → E3 → ℝ} (hηc : ∀ ε, Continuous (η ε)) (hη0 : �
 example (ε : ℝ) :
     E3 → ℝ :=
   pointBump ε
+
+example {ε : ℝ} (hε : ε ≤ 0) :
+    pointBump ε = 0 :=
+  pointBump_of_nonpos hε
+
+/-- The convention for nonpositive radii, at the radius zero. -/
+example :
+    pointBump 0 = 0 :=
+  pointBump_of_nonpos le_rfl
+
+example {ε : ℝ} (hε : 0 < ε) :
+    UnitProfile ε (pointBump ε) :=
+  unitProfile_pointBump hε
+
+example :
+    UnitProfile 1 (pointBump 1) :=
+  unitProfile_pointBump_one
 
 example (e₁ e₂ κ : ℝ) (R₁ : ℝ → E3) (t : ℝ) (r₂ v₂ : E3) (hR : r₂ ≠ R₁ (κ * t)) :
     Tendsto (fun ε => rigidLagrangian (fun z => e₂ * pointBump ε z)

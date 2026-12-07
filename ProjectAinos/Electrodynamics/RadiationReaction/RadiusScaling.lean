@@ -25,7 +25,10 @@ profile `η` is `ηₐ(x) = a⁻³ η(x/a)` (`scaledProfile`), of the same total
 * **Instances**: the library's normalized bumps form the scaling family,
   `pointBump_eq_scaledProfile` (`pointBump a = (pointBump 1)ₐ`), and `radialBump`, a smooth
   normalized bump that is a function of `‖x‖` (the base of Mathlib's bump functions is chosen
-  by choice and is only known to be even, so `pointBump` is not known to be radial). The
+  by choice and is only known to be even, so `pointBump` is not known to be radial). Both are
+  unit charge profiles (`Wave.UnitProfile`; `unitProfile_pointBump`, `unitProfile_radialBump`),
+  and `unitProfile_scaledProfile` gives the profile of radius `a` of a unit profile; isotropy
+  (`radialBump_comp_isometry`) is an additional hypothesis of the isotropic results. The
   oscillating path of
   `selfForce_expansion_oscillating` with the bump of radius `a`:
   `selfForce_expansion_oscillating_pointBump` (the coefficient of `κ²` is `a⁻¹` times the mass
@@ -263,6 +266,16 @@ theorem hasCompactSupport_scaledProfile {η : E3 → ℝ} (hc : HasCompactSuppor
   rw [mem_closedBall_zero_iff] at this
   linarith
 
+/-- **The profile of radius `a` of a unit charge profile** of radius `b` is a unit charge profile
+of radius `a b`. -/
+theorem unitProfile_scaledProfile {η : E3 → ℝ} {a b : ℝ} (hη : UnitProfile b η) (ha : 0 < a) :
+    UnitProfile (a * b) (scaledProfile a η) where
+  contDiff := contDiff_scaledProfile hη.contDiff a
+  nonneg z := mul_nonneg (by positivity) (hη.nonneg _)
+  eq_zero _ hz := scaledProfile_eq_zero ha hη.eq_zero hz
+  even := scaledProfile_neg hη.even a
+  integral_eq_one := by rw [integral_scaledProfile ha, hη.integral_eq_one]
+
 /-! ### A radial normalized bump -/
 
 /-- The radial bump `exp(−1/(1 − ‖x‖²))` inside the unit ball and `0` outside, unnormalized. -/
@@ -312,13 +325,19 @@ theorem integral_radialBump : ∫ z, radialBump z = 1 := by
   rw [integral_const_mul]
   exact inv_mul_cancel₀ integral_radialBumpShape_pos.ne'
 
+/-- **The radial bump is a unit charge profile of radius one.** It is moreover isotropic
+(`radialBump_comp_isometry`), which is not part of `UnitProfile`. -/
+theorem unitProfile_radialBump : UnitProfile 1 radialBump :=
+  ⟨contDiff_radialBump, radialBump_nonneg, fun _ hz => radialBump_eq_zero hz, radialBump_neg,
+    integral_radialBump⟩
+
 /-- **The isotropic mass counterterm of the radial bump of radius `a`**:
 `δmᵢₖ = (4/3) U(1)/a · δᵢₖ`, with the self-energy `U(1)` of the unit radial bump. -/
 theorem selfMass_scaledProfile_radialBump (e : ℝ) {a : ℝ} (ha : 0 < a) (i k : Fin 3) :
     selfMass e (scaledProfile a radialBump) i k =
       4 / 3 * selfEnergy e radialBump / a * if i = k then 1 else 0 :=
-  selfMass_scaledProfile_isotropic e ha contDiff_radialBump.continuous hasCompactSupport_radialBump
-    radialBump_comp_isometry i k
+  selfMass_scaledProfile_isotropic e ha unitProfile_radialBump.continuous
+    unitProfile_radialBump.hasCompactSupport radialBump_comp_isometry i k
 
 /-! ### The normalized bumps of the library -/
 
@@ -375,23 +394,13 @@ theorem selfForce_expansion_oscillating_pointBump (e : ℝ) {a : ℝ} (ha : 0 < 
             deriv (deriv oscillatingPath) (κ * t) k)) +
           2 / 3 * (e ^ 2 / (4 * π)) * (κ ^ 3 * deriv^[3] oscillatingPath (κ * t) i))| ≤
         C * κ ^ 4 := by
-  have hη : ContDiff ℝ ∞ (pointBump a) := by
-    rw [pointBump_eq_scaledProfile ha]
-    exact contDiff_scaledProfile contDiff_pointBump_one a
-  have hb : ∀ z : E3, a < ‖z‖ → pointBump a z = 0 := fun z hz => by
-    rw [pointBump_eq_scaledProfile ha]
-    exact scaledProfile_eq_zero ha (fun z hz => pointBump_one_eq_zero hz) (by rwa [mul_one])
-  have hηe : ∀ z : E3, pointBump a (-z) = pointBump a z := fun z => by
-    rw [pointBump_eq_scaledProfile ha]
-    exact scaledProfile_neg pointBump_one_neg a z
-  have hη1 : ∫ z, pointBump a z = 1 := by
-    rw [pointBump_eq_scaledProfile ha, integral_scaledProfile ha, integral_pointBump_one]
-  obtain ⟨M, hM⟩ := exists_dampingBounds_of_periodic e hη hb contDiff_oscillatingPath
-    norm_oscillatingPath_le (by positivity) periodic_oscillatingPath
+  have hη := unitProfile_pointBump ha
+  obtain ⟨M, hM⟩ := exists_dampingBounds_of_periodic e hη.contDiff hη.eq_zero
+    contDiff_oscillatingPath norm_oscillatingPath_le (by positivity) periodic_oscillatingPath
   refine ⟨(∫ z, |e * pointBump a z|) * (M * (2 * (1 + a)) ^ 6 / 72 +
     M * (2 * (1 + a)) ^ 4 / 6 + 1 * (M * (2 * (1 + a)) ^ 4)), fun κ hκ t i => ?_⟩
-  have H := selfForce_expansion e hη ha.le hb hηe hη1 contDiff_oscillatingPath
-    norm_oscillatingPath_le norm_deriv_oscillatingPath_le hM hκ t i
+  have H := selfForce_expansion e hη.contDiff ha.le hη.eq_zero hη.even hη.integral_eq_one
+    contDiff_oscillatingPath norm_oscillatingPath_le norm_deriv_oscillatingPath_le hM hκ t i
   have key : a⁻¹ * (κ ^ 2 * ∑ k, selfMass e (pointBump 1) i k *
       deriv (deriv oscillatingPath) (κ * t) k) =
       κ ^ 2 * ∑ k, selfMass e (pointBump a) i k * deriv (deriv oscillatingPath) (κ * t) k := by
@@ -416,16 +425,14 @@ theorem selfForce_expansion_oscillating_radial (e : ℝ) {a : ℝ} (ha : 0 < a) 
             (κ ^ 2 * deriv (deriv oscillatingPath) (κ * t) i)) +
           2 / 3 * (e ^ 2 / (4 * π)) * (κ ^ 3 * deriv^[3] oscillatingPath (κ * t) i))| ≤
         C * κ ^ 4 := by
-  have hη := contDiff_scaledProfile contDiff_radialBump a
-  have hb : ∀ z : E3, a < ‖z‖ → scaledProfile a radialBump z = 0 := fun z hz =>
-    scaledProfile_eq_zero ha (fun z hz => radialBump_eq_zero hz) (by rwa [mul_one])
-  obtain ⟨M, hM⟩ := exists_dampingBounds_of_periodic e hη hb contDiff_oscillatingPath
-    norm_oscillatingPath_le (by positivity) periodic_oscillatingPath
+  have hη := unitProfile_scaledProfile unitProfile_radialBump ha
+  rw [mul_one] at hη
+  obtain ⟨M, hM⟩ := exists_dampingBounds_of_periodic e hη.contDiff hη.eq_zero
+    contDiff_oscillatingPath norm_oscillatingPath_le (by positivity) periodic_oscillatingPath
   refine ⟨(∫ z, |e * scaledProfile a radialBump z|) * (M * (2 * (1 + a)) ^ 6 / 72 +
     M * (2 * (1 + a)) ^ 4 / 6 + 1 * (M * (2 * (1 + a)) ^ 4)), fun κ hκ t i => ?_⟩
-  have H := selfForce_expansion e hη ha.le hb (scaledProfile_neg radialBump_neg a)
-    (by rw [integral_scaledProfile ha, integral_radialBump]) contDiff_oscillatingPath
-    norm_oscillatingPath_le norm_deriv_oscillatingPath_le hM hκ t i
+  have H := selfForce_expansion e hη.contDiff ha.le hη.eq_zero hη.even hη.integral_eq_one
+    contDiff_oscillatingPath norm_oscillatingPath_le norm_deriv_oscillatingPath_le hM hκ t i
   have key : 4 / 3 * selfEnergy e radialBump / a *
       (κ ^ 2 * deriv (deriv oscillatingPath) (κ * t) i) =
       κ ^ 2 * ∑ k, selfMass e (scaledProfile a radialBump) i k *
@@ -500,10 +507,10 @@ theorem selfEnergy_pos {e : ℝ} (he : e ≠ 0) {η : E3 → ℝ} (hη : Continu
   rw [selfEnergy]
   positivity
 
-theorem selfEnergy_radialBump_pos {e : ℝ} (he : e ≠ 0) : 0 < selfEnergy e radialBump :=
-  selfEnergy_pos he contDiff_radialBump.continuous hasCompactSupport_radialBump radialBump_nonneg
-    (x₀ := 0) (mul_pos (inv_pos.2 integral_radialBumpShape_pos)
-      (by simpa [radialBumpShape] using expNegInvGlue.pos_of_pos one_pos))
+theorem selfEnergy_radialBump_pos {e : ℝ} (he : e ≠ 0) : 0 < selfEnergy e radialBump := by
+  have hη := unitProfile_radialBump
+  obtain ⟨x₀, hx₀⟩ := hη.exists_pos
+  exact selfEnergy_pos he hη.continuous hη.hasCompactSupport hη.nonneg hx₀
 
 /-- **The electromagnetic mass diverges as the size goes to zero**: for `e ≠ 0` the diagonal of
 the mass tensor of the radial bump of radius `a` tends to `+∞` as `a → 0⁺`, at fixed charge. -/

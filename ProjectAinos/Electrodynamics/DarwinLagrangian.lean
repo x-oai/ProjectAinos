@@ -5,6 +5,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 module
 
 public import ProjectAinos.SmoothGeometry.Wave.SlowSource
+public import ProjectAinos.SmoothGeometry.Wave.UnitProfile
 public import ProjectAinos.Mechanics.Basic
 public import ProjectAinos.Electrodynamics.RetardedPotential
 public import Mathlib.LinearAlgebra.CrossProduct
@@ -47,7 +48,9 @@ charge moves in the field of the others.
 * The point limit: `rigidCharge`, `rigidCurrent`, `darwinPair` (the pair term of (65.7));
   `darwinInteraction_pointLimit`: the interaction Lagrangian of two smeared charges in the
   potentials of Darwin tends to `−e₁e₂/(4πR) + e₁e₂[𝐯₁ · 𝐯₂ + (𝐯₁ · 𝐧)(𝐯₂ · 𝐧)]/(8πR)`, and
-  `darwinInteraction_pointLimit_pointBump` for the normalized bumps `pointBump`.
+  `darwinInteraction_pointLimit_pointBump` for the normalized bumps `pointBump`, a unit charge
+  profile of radius `ε` for `ε > 0` (`unitProfile_pointBump`, `Wave.UnitProfile`) and `0` for
+  `ε ≤ 0` (`pointBump_of_nonpos`).
 * `darwinLagrangian`: the Lagrangian (65.7) of `N` charges with the kinetic expansion
   `−m + mv²/2 + mv⁴/8` (`abs_free_sub_darwin_le`: within `|m|v⁶/4` of `−m√(1 − v²)`);
   `darwinLagrangian_pointLimit`: along prescribed slow separated trajectories it is the point limit
@@ -1409,35 +1412,46 @@ def pointBump (ε : ℝ) : E3 → ℝ :=
   if h : 0 < ε then (⟨ε / 2, ε, by positivity, by linarith⟩ : ContDiffBump (0 : E3)).normed volume
   else 0
 
+/-- The convention for nonpositive radii: `pointBump ε = 0` for `ε ≤ 0`. -/
+theorem pointBump_of_nonpos {ε : ℝ} (hε : ε ≤ 0) : pointBump ε = 0 := by
+  simp only [pointBump, not_lt.mpr hε, ↓reduceDIte]
+
+/-- **The normalized bump of radius `ε > 0` is a unit charge profile of radius `ε`**: smooth,
+nonnegative, even, of mass one and vanishing outside the closed ball of radius `ε`. -/
+theorem unitProfile_pointBump {ε : ℝ} (hε : 0 < ε) : UnitProfile ε (pointBump ε) := by
+  simp only [pointBump, hε, ↓reduceDIte]
+  refine ⟨ContDiffBump.contDiff_normed _, ContDiffBump.nonneg_normed _, fun z hz => ?_,
+    ContDiffBump.normed_neg _, ContDiffBump.integral_normed _⟩
+  refine Function.notMem_support.mp fun hmem => ?_
+  rw [ContDiffBump.support_normed_eq, mem_ball_zero_iff] at hmem
+  exact absurd hz (not_lt.mpr hmem.le)
+
+/-- The normalized bump of radius one is a unit charge profile of radius one. -/
+theorem unitProfile_pointBump_one : UnitProfile 1 (pointBump 1) :=
+  unitProfile_pointBump one_pos
+
 /-- **The point limit for the normalized bumps**: `darwinInteraction_pointLimit` holds for the
-family `pointBump`, which is continuous, nonnegative, even, of mass one and supported in the ball
-of radius `ε`. -/
+family `pointBump`, a unit charge profile of radius `ε` for `ε > 0` (`unitProfile_pointBump`)
+and `0` for `ε ≤ 0` (`pointBump_of_nonpos`). -/
 theorem darwinInteraction_pointLimit_pointBump (e₁ e₂ κ : ℝ) (R₁ : ℝ → E3) (t : ℝ)
     (r₂ v₂ : E3) (hR : r₂ ≠ R₁ (κ * t)) :
     Tendsto (fun ε => rigidLagrangian (fun z => e₂ * pointBump ε z)
         (darwinScalar κ (rigidCharge e₁ (pointBump ε) R₁))
         (darwinVector κ (rigidCurrent e₁ (pointBump ε) R₁)) t (r₂, v₂)) (𝓝[>] 0)
       (𝓝 (darwinPair e₁ e₂ (R₁ (κ * t)) r₂ (κ • deriv R₁ (κ * t)) v₂)) := by
-  refine darwinInteraction_pointLimit (fun ε => ?_) (fun ε z => ?_) (fun ε hε => ?_)
-    (fun ε hε z hz => ?_) (fun ε z => ?_) e₁ e₂ κ R₁ t r₂ v₂ hR
-  · unfold pointBump
-    split_ifs
-    · exact ContDiffBump.continuous_normed _
-    · exact continuous_const
-  · unfold pointBump
-    split_ifs
-    · exact ContDiffBump.nonneg_normed _ z
-    · exact le_rfl
-  · simp only [pointBump, hε, ↓reduceDIte]
-    exact ContDiffBump.integral_normed _
-  · simp only [pointBump, hε, ↓reduceDIte]
-    refine Function.notMem_support.mp fun hmem => ?_
-    rw [ContDiffBump.support_normed_eq, mem_ball_zero_iff] at hmem
-    exact absurd hz (not_lt.mpr hmem.le)
-  · unfold pointBump
-    split_ifs
-    · exact ContDiffBump.normed_neg _ z
-    · rfl
+  refine darwinInteraction_pointLimit (fun ε => ?_) (fun ε z => ?_)
+    (fun ε hε => (unitProfile_pointBump hε).integral_eq_one)
+    (fun ε hε => (unitProfile_pointBump hε).eq_zero) (fun ε z => ?_) e₁ e₂ κ R₁ t r₂ v₂ hR
+  all_goals rcases lt_or_ge 0 ε with hε | hε
+  · exact (unitProfile_pointBump hε).continuous
+  · rw [pointBump_of_nonpos hε]
+    exact continuous_const
+  · exact (unitProfile_pointBump hε).nonneg z
+  · rw [pointBump_of_nonpos hε]
+    exact le_rfl
+  · exact (unitProfile_pointBump hε).even z
+  · rw [pointBump_of_nonpos hε]
+    rfl
 
 /-! ### The Lagrangian of `N` charges -/
 

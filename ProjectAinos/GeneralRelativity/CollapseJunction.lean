@@ -47,6 +47,8 @@ Einstein equations across the boundary, in the sense of distributions, without a
 * **`isWeakEinstein_oppenheimerSnyder`**: the glued metric solves the weak Einstein equations on
   the collar with the dust `chartDust` (`T_{ik} = ρ(τ) ∂_iτ ∂_kτ`) inside and vacuum outside
   (`isWeakEinstein_glue`).
+  **`isWeakEinsteinSolution_oppenheimerSnyder`**: with its Lorentz signature and `C¹` coefficients
+  it meets the weak-solution contract `IsWeakEinsteinSolution`.
 * **A genuine surface layer**: `shellMetric R₀ s`, `ds² = −dT² + dn² + (R₀ + s n)² dΩ²`, glued to
   the flat metric `shellMetric R₀ 1` along the sphere `n = 0`, has the surface density
   `[K_TT] − h_TT [K] = 2(s − 1)/R₀` (`shell_surface_density`), and for `s ≠ 1` its weak Einstein
@@ -1100,6 +1102,18 @@ theorem isWeakEinstein_oppenheimerSnyder (hκ : κ ≠ 0) :
     fun x hx _ j l => by
       have h := isEinstein_exteriorMetric (χb := χb) hM hτc hκ x (collar_le_exterior hτc hx) j l
       simpa using h
+
+/-- **The Oppenheimer–Snyder metric is a weak solution** in the sense of the contract
+`IsWeakEinsteinSolution`: on the collar the glued coefficients have Lorentz signature and are `C¹`,
+hence locally Lipschitz (`isAdmissibleMetric_glue`, `contDiffOn_glue`), and they solve the weak
+Einstein equations with the dust inside and vacuum outside (`isWeakEinstein_oppenheimerSnyder`). -/
+theorem isWeakEinsteinSolution_oppenheimerSnyder (hκ : κ ≠ 0) :
+    IsWeakEinsteinSolution .timeNegative (collar hτc χb) (glue 1 (interiorMetric hτc χb).coefficient
+      (exteriorMetric hM hτc χb).coefficient) κ (glue 1 (chartDust κ τc) 0) where
+  toIsAdmissibleMetric := isAdmissibleMetric_glue 1 (interiorMetric hτc χb)
+    (exteriorMetric hM hτc χb) (collar hτc χb).isOpen (fun _ hx _ => collar_le_interior hτc hx)
+    (fun _ hx _ => collar_le_exterior hτc hx) (contDiffOn_glue hM hτc hχ hmass)
+  isWeakEinstein := isWeakEinstein_oppenheimerSnyder hM hτc hχ hmass hκ
 
 end Glued
 

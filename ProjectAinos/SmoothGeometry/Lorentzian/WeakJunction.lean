@@ -18,11 +18,14 @@ given by a coordinate metric `gm` on the side `x^k < 0` and `gp` on the side `x^
 (`glue k gm.coefficient gp.coefficient`), each smooth up to the hyperplane, continuous across it.
 The Einstein tensor of such a metric is a distribution, defined by one integration by parts.
 
-* `weakEinsteinDensity`, `weakEinstein`: for a tensor density `φ^{jl}` with the trace reversal
-  `Φ^{jl} = φ^{jl} − ½ g^{jl} g_{mn} φ^{mn}` (`traceRev`), `⟨G, φ⟩ = ∫ (−Γ^i_{jl} ∂_iΦ^{jl} +
-  Γ^i_{il} ∂_jΦ^{jl} + (Γ^i_{ia}Γ^a_{jl} − Γ^i_{ja}Γ^a_{il}) Φ^{jl}) d^{d+1}x`, which needs only
-  first derivatives of the metric; for a smooth metric it is `∫ G_{jl} φ^{jl}`
-  (`weakEinsteinDensity_eq_of_mem`, from `weak_algebra` and `sum_ricciOf_mul_traceRev`).
+* `weakEinsteinDensity`, `weakEinstein`: for a contravariant tensor density `φ^{jl}` with the
+  trace reversal `Φ^{jl} = φ^{jl} − ½ g^{jl} g_{mn} φ^{mn}` (`densityTraceReverse`; the flat
+  `traceReverse` of `Linearized` acts on covariant perturbations instead),
+  `⟨G, φ⟩ = ∫ (−Γ^i_{jl} ∂_iΦ^{jl} + Γ^i_{il} ∂_jΦ^{jl} +
+  (Γ^i_{ia}Γ^a_{jl} − Γ^i_{ja}Γ^a_{il}) Φ^{jl}) d^{d+1}x`, which needs only first derivatives of
+  the metric; for a smooth metric it is
+  `∫ G_{jl} φ^{jl}` (`weakEinsteinDensity_eq_of_mem`, from `weak_algebra` and
+  `sum_ricciOf_mul_densityTraceReverse`).
   `IsTestDensity`, `IsWeakEinstein`: the weak Einstein equations `⟨G, φ⟩ = κ ∫ T_{jl} φ^{jl}` for
   all smooth compactly supported test tensor densities on a collar.
 * `integral_divergence_upper`, `integral_divergence_lower`: the divergence theorem on the two
@@ -39,6 +42,11 @@ The Einstein tensor of such a metric is a distribution, defined by one integrati
   is `−ε([K_ab] − h_ab[K])` times the surface measure. The jumps of `∂_k g_{kμ}` drop out.
   `isWeakEinstein_glue`: if the second fundamental forms agree and each side solves `G = κT`, the
   glued metric solves the weak Einstein equations with no surface layer.
+* `IsAdmissibleMetric`, `IsWeakEinsteinSolution`: **the weak-solution contract**: Lorentz
+  signature and locally Lipschitz coefficients on the domain, with the weak Einstein equations.
+  The weak identity alone holds for the zero field (`isWeakEinstein_zero`), which the contract
+  excludes (`not_isWeakEinsteinSolution_zero`); coordinate metrics and `C¹` glued metrics are
+  admissible (`isAdmissibleMetric`, `isAdmissibleMetric_glue`).
 * `contDiffOn_glue_iff`, `contDiffOn_glue_coefficient_iff`: the glued metric is `C¹` on the
   collar exactly when the normal derivatives agree on the hyperplane;
   **`contDiffOn_glue_iff_secondFundamental`**: when moreover `∂_k g_{kμ}` agree (as in Gaussian
@@ -355,9 +363,13 @@ def glue (k : Fin (d + 1)) (Cm Cp : MinkowskiModel d → Matrix (Fin (d + 1)) (F
     (x : MinkowskiModel d) : Matrix (Fin (d + 1)) (Fin (d + 1)) ℝ :=
   if x k < 0 then Cm x else Cp x
 
-/-- The trace reversal `Φ^{jl} = φ^{jl} − ½ C^{jl} C_{mn} φ^{mn}` of a test density `φ` with the
-coefficients `C`; `G_{jl} φ^{jl} = R_{jl} Φ^{jl}`. -/
-def traceRev (C φ : MinkowskiModel d → Matrix (Fin (d + 1)) (Fin (d + 1)) ℝ)
+/-- **The trace reversal of a contravariant test density**
+`Φ^{jl} = φ^{jl} − ½ C^{jl} C_{mn} φ^{mn}` of `φ^{jl}` with the metric coefficients `C`
+(`C^{jl}` the entries of the inverse matrix);
+`G_{jl} φ^{jl} = R_{jl} Φ^{jl}`. Formerly `traceRev`. It differs from `traceReverse σ`, the trace
+reverse `h̄_{ab} = h_{ab} − ½ η_{ab} η^{cd} h_{cd}` of a covariant perturbation on the flat
+background (`Linearized`). -/
+def densityTraceReverse (C φ : MinkowskiModel d → Matrix (Fin (d + 1)) (Fin (d + 1)) ℝ)
     (x : MinkowskiModel d) : Matrix (Fin (d + 1)) (Fin (d + 1)) ℝ :=
   φ x - ((∑ m, ∑ n, C x m n * φ x m n) / 2) • (C x)⁻¹
 
@@ -368,10 +380,11 @@ only the first derivatives of the coefficients. -/
 def weakEinsteinDensity (C φ : MinkowskiModel d → Matrix (Fin (d + 1)) (Fin (d + 1)) ℝ)
     (x : MinkowskiModel d) : ℝ :=
   (∑ i, ∑ j, ∑ l, (-(christoffelOf C x i j l *
-      fderiv ℝ (fun y => traceRev C φ y j l) x (Pi.single i 1)) +
-    christoffelOf C x i i l * fderiv ℝ (fun y => traceRev C φ y j l) x (Pi.single j 1))) +
+      fderiv ℝ (fun y => densityTraceReverse C φ y j l) x (Pi.single i 1)) +
+    christoffelOf C x i i l *
+      fderiv ℝ (fun y => densityTraceReverse C φ y j l) x (Pi.single j 1))) +
   ∑ j, ∑ l, (∑ i, ∑ a, (christoffelOf C x i i a * christoffelOf C x a j l -
-    christoffelOf C x i j a * christoffelOf C x a i l)) * traceRev C φ x j l
+    christoffelOf C x i j a * christoffelOf C x a i l)) * densityTraceReverse C φ x j l
 
 /-- **The distributional Einstein tensor** `⟨G, φ⟩ = ∫ weakEinsteinDensity C φ` of coefficients
 `C` with locally bounded first derivatives, on a tensor density `φ` (Lebesgue measure of the
@@ -391,12 +404,67 @@ def IsWeakEinstein (U : Set (MinkowskiModel d))
     (T : MinkowskiModel d → Matrix (Fin (d + 1)) (Fin (d + 1)) ℝ) : Prop :=
   ∀ φ, IsTestDensity U φ → weakEinstein C φ = κ * ∫ x, ∑ j, ∑ l, T x j l * φ x j l
 
+/-- The weak identity alone does not constrain the metric: the zero coefficients satisfy it with
+the zero stress on every domain. `IsWeakEinsteinSolution` excludes such data. -/
+theorem isWeakEinstein_zero (U : Set (MinkowskiModel d)) (κ : ℝ) : IsWeakEinstein U 0 κ 0 := by
+  intro φ _
+  simp [weakEinstein, weakEinsteinDensity, christoffelOf]
+
+/-- **Admissible metric data for the weak Einstein equations** on `U`, for the convention `σ`: at
+every point of `U` the coefficients `C` are those of a form with the signature of `σ` (so `C` is
+symmetric and invertible there), and every coefficient is locally Lipschitz on `U`. The weak form
+`weakEinsteinDensity` contains only first derivatives of `C`, and a locally Lipschitz coefficient
+has first derivatives almost everywhere, locally bounded (Rademacher). Coordinate metrics
+(`CoordinateMetric.isAdmissibleMetric`) and metrics glued `C¹` across a hyperplane
+(`isAdmissibleMetric_glue`) are admissible. -/
+structure IsAdmissibleMetric (σ : LorentzConvention) (U : Set (MinkowskiModel d))
+    (C : MinkowskiModel d → Matrix (Fin (d + 1)) (Fin (d + 1)) ℝ) : Prop where
+  /-- At every point of `U` the coefficients have the signature of `σ`. -/
+  signature : ∀ x ∈ U, ∃ e : MinkowskiModel d ≃L[ℝ] MinkowskiModel d,
+    ∀ v w, ∑ i, ∑ j, C x i j * v i * w j = minkowskiForm σ d (e v) (e w)
+  /-- Every coefficient is locally Lipschitz on `U`. -/
+  locallyLipschitzOn : ∀ i j, LocallyLipschitzOn U fun x => C x i j
+
+/-- **A weak solution of the Einstein equations** `G = κT` on `U`: admissible metric data
+(`IsAdmissibleMetric`: Lorentz signature, locally Lipschitz coefficients) that satisfy the weak
+Einstein equations `IsWeakEinstein`. The stress `T` is only paired with test densities. -/
+structure IsWeakEinsteinSolution (σ : LorentzConvention) (U : Set (MinkowskiModel d))
+    (C : MinkowskiModel d → Matrix (Fin (d + 1)) (Fin (d + 1)) ℝ) (κ : ℝ)
+    (T : MinkowskiModel d → Matrix (Fin (d + 1)) (Fin (d + 1)) ℝ) : Prop
+    extends IsAdmissibleMetric σ U C where
+  /-- The weak Einstein equations on `U`. -/
+  isWeakEinstein : IsWeakEinstein U C κ T
+
+/-- Admissible coefficients do not vanish at any point of the domain. -/
+theorem IsAdmissibleMetric.ne_zero {σ : LorentzConvention} {U : Set (MinkowskiModel d)}
+    {C : MinkowskiModel d → Matrix (Fin (d + 1)) (Fin (d + 1)) ℝ} (h : IsAdmissibleMetric σ U C)
+    {x : MinkowskiModel d} (hx : x ∈ U) : C x ≠ 0 := by
+  intro h0
+  obtain ⟨e, he⟩ := h.signature x hx
+  have h1 := he (e.symm (Pi.single 0 1)) (e.symm (Pi.single 0 1))
+  rw [ContinuousLinearEquiv.apply_symm_apply, minkowskiForm_apply] at h1
+  simp [h0] at h1
+  have hs : ∑ i, lorentzSign σ i * ((Pi.single 0 1 : MinkowskiModel d) i *
+      (Pi.single 0 1 : MinkowskiModel d) i) = lorentzSign σ (0 : Fin (d + 1)) := by
+    rw [Fintype.sum_eq_single 0 fun i hi => by simp [Pi.single_eq_of_ne hi]]
+    simp
+  rw [hs] at h1
+  have h2 := lorentzSign_sq σ (0 : Fin (d + 1))
+  rw [← h1, zero_mul] at h2
+  exact zero_ne_one h2
+
+/-- **The zero field is not a weak solution** on a nonempty domain, for any stress. -/
+theorem not_isWeakEinsteinSolution_zero {σ : LorentzConvention} {U : Set (MinkowskiModel d)}
+    (hU : U.Nonempty) (κ : ℝ) (T : MinkowskiModel d → Matrix (Fin (d + 1)) (Fin (d + 1)) ℝ) :
+    ¬ IsWeakEinsteinSolution σ U 0 κ T := fun h =>
+  h.toIsAdmissibleMetric.ne_zero hU.some_mem rfl
+
 /-- The flux `V^i = −Γ^i_{jl} Φ^{jl} + Γ^m_{ml} Φ^{il}` whose divergence separates the weak form
 from the Ricci tensor. -/
 def weakFlux (C φ : MinkowskiModel d → Matrix (Fin (d + 1)) (Fin (d + 1)) ℝ) (i : Fin (d + 1))
     (x : MinkowskiModel d) : ℝ :=
-  -(∑ j, ∑ l, christoffelOf C x i j l * traceRev C φ x j l) +
-    ∑ m, ∑ l, christoffelOf C x m m l * traceRev C φ x i l
+  -(∑ j, ∑ l, christoffelOf C x i j l * densityTraceReverse C φ x j l) +
+    ∑ m, ∑ l, christoffelOf C x m m l * densityTraceReverse C φ x i l
 
 /-- Reordering a triple sum. -/
 theorem sum_rotate {n : ℕ} (X : Fin n → Fin n → Fin n → ℝ) :
@@ -441,14 +509,14 @@ theorem weak_algebra {n : ℕ} (Γ : Fin n → Fin n → Fin n → ℝ)
 
 /-- `R_{jl} Φ^{jl} = G_{jl} φ^{jl}`: the trace reversal moves the trace term of the Einstein
 tensor onto the test density. -/
-theorem sum_ricciOf_mul_traceRev (C φ : MinkowskiModel d → Matrix (Fin (d + 1)) (Fin (d + 1)) ℝ)
-    (x : MinkowskiModel d) :
-    ∑ j, ∑ l, ricciOf C x j l * traceRev C φ x j l =
+theorem sum_ricciOf_mul_densityTraceReverse
+    (C φ : MinkowskiModel d → Matrix (Fin (d + 1)) (Fin (d + 1)) ℝ) (x : MinkowskiModel d) :
+    ∑ j, ∑ l, ricciOf C x j l * densityTraceReverse C φ x j l =
       ∑ j, ∑ l, einsteinOf C x j l * φ x j l := by
   set t := ∑ m, ∑ n, C x m n * φ x m n with ht
-  have e1 (j l : Fin (d + 1)) : ricciOf C x j l * traceRev C φ x j l =
+  have e1 (j l : Fin (d + 1)) : ricciOf C x j l * densityTraceReverse C φ x j l =
       ricciOf C x j l * φ x j l - t / 2 * (ricciOf C x j l * (C x)⁻¹ j l) := by
-    simp only [traceRev, Matrix.sub_apply, Matrix.smul_apply, smul_eq_mul, ← ht]
+    simp only [densityTraceReverse, Matrix.sub_apply, Matrix.smul_apply, smul_eq_mul, ← ht]
     ring
   have e2 (j l : Fin (d + 1)) : einsteinOf C x j l * φ x j l =
       ricciOf C x j l * φ x j l - scalarOf C x / 2 * (C x j l * φ x j l) := by
@@ -626,9 +694,10 @@ section Side
 variable {σ : LorentzConvention} {U : Opens (MinkowskiModel d)} (g : CoordinateMetric σ d U)
   {φ : MinkowskiModel d → Matrix (Fin (d + 1)) (Fin (d + 1)) ℝ}
 
-theorem contDiffOn_traceRev (hφ : ∀ j l, ContDiff ℝ ∞ fun x => φ x j l) (j l : Fin (d + 1)) :
-    ContDiffOn ℝ ∞ (fun x => traceRev g.coefficient φ x j l) U := by
-  simp only [traceRev, Matrix.sub_apply, Matrix.smul_apply, smul_eq_mul]
+theorem contDiffOn_densityTraceReverse (hφ : ∀ j l, ContDiff ℝ ∞ fun x => φ x j l)
+    (j l : Fin (d + 1)) :
+    ContDiffOn ℝ ∞ (fun x => densityTraceReverse g.coefficient φ x j l) U := by
+  simp only [densityTraceReverse, Matrix.sub_apply, Matrix.smul_apply, smul_eq_mul]
   exact (hφ j l).contDiffOn.sub (((ContDiffOn.sum fun m _ => ContDiffOn.sum fun n _ =>
     (g.coefficient_contDiffOn m n).mul (hφ m n).contDiffOn).div_const 2).mul
       (g.contDiffOn_coefficient_inv j l))
@@ -636,8 +705,8 @@ theorem contDiffOn_traceRev (hφ : ∀ j l, ContDiff ℝ ∞ fun x => φ x j l) 
 theorem contDiffOn_weakFlux (hφ : ∀ j l, ContDiff ℝ ∞ fun x => φ x j l) (i : Fin (d + 1)) :
     ContDiffOn ℝ ∞ (weakFlux g.coefficient φ i) U :=
   (ContDiffOn.sum fun j _ => ContDiffOn.sum fun l _ => (g.contDiffOn_christoffelOf i j l).mul
-    (g.contDiffOn_traceRev hφ j l)).neg.add (ContDiffOn.sum fun m _ => ContDiffOn.sum
-      fun l _ => (g.contDiffOn_christoffelOf m m l).mul (g.contDiffOn_traceRev hφ i l))
+    (g.contDiffOn_densityTraceReverse hφ j l)).neg.add (ContDiffOn.sum fun m _ => ContDiffOn.sum
+      fun l _ => (g.contDiffOn_christoffelOf m m l).mul (g.contDiffOn_densityTraceReverse hφ i l))
 
 /-- **The weak form on a smooth side**: where the coefficients are smooth, the weak density is
 the divergence of the flux plus `G_{jl} φ^{jl}`. -/
@@ -650,24 +719,25 @@ theorem weakEinsteinDensity_eq_of_mem (hφ : ∀ j l, ContDiff ℝ ∞ fun x => 
   have hΓ (a b c : Fin (d + 1)) : HasFDerivAt (fun y => christoffelOf g.coefficient y a b c)
       (fderiv ℝ (fun y => christoffelOf g.coefficient y a b c) x) x :=
     (((g.contDiffOn_christoffelOf a b c).contDiffAt hU).differentiableAt (by simp)).hasFDerivAt
-  have hΦ (a b : Fin (d + 1)) : HasFDerivAt (fun y => traceRev g.coefficient φ y a b)
-      (fderiv ℝ (fun y => traceRev g.coefficient φ y a b) x) x :=
-    (((g.contDiffOn_traceRev hφ a b).contDiffAt hU).differentiableAt (by simp)).hasFDerivAt
+  have hΦ (a b : Fin (d + 1)) : HasFDerivAt (fun y => densityTraceReverse g.coefficient φ y a b)
+      (fderiv ℝ (fun y => densityTraceReverse g.coefficient φ y a b) x) x :=
+    (((g.contDiffOn_densityTraceReverse hφ a b).contDiffAt hU).differentiableAt
+      (by simp)).hasFDerivAt
   have hV (i : Fin (d + 1)) : fderiv ℝ (weakFlux g.coefficient φ i) x (Pi.single i 1) =
       -(∑ j, ∑ l, (fderiv ℝ (fun y => christoffelOf g.coefficient y i j l) x (Pi.single i 1) *
-          traceRev g.coefficient φ x j l + christoffelOf g.coefficient x i j l *
-          fderiv ℝ (fun y => traceRev g.coefficient φ y j l) x (Pi.single i 1))) +
+          densityTraceReverse g.coefficient φ x j l + christoffelOf g.coefficient x i j l *
+          fderiv ℝ (fun y => densityTraceReverse g.coefficient φ y j l) x (Pi.single i 1))) +
         ∑ m, ∑ l, (fderiv ℝ (fun y => christoffelOf g.coefficient y m m l) x (Pi.single i 1) *
-          traceRev g.coefficient φ x i l + christoffelOf g.coefficient x m m l *
-          fderiv ℝ (fun y => traceRev g.coefficient φ y i l) x (Pi.single i 1)) := by
+          densityTraceReverse g.coefficient φ x i l + christoffelOf g.coefficient x m m l *
+          fderiv ℝ (fun y => densityTraceReverse g.coefficient φ y i l) x (Pi.single i 1)) := by
     have h := ((HasFDerivAt.fun_sum (u := Finset.univ) fun j _ =>
       HasFDerivAt.fun_sum (u := Finset.univ) fun l _ =>
         (hΓ i j l).fun_mul (hΦ j l)).fun_neg).fun_add
         (HasFDerivAt.fun_sum (u := Finset.univ) fun m _ =>
           HasFDerivAt.fun_sum (u := Finset.univ) fun l _ => (hΓ m m l).fun_mul (hΦ i l))
     rw [show weakFlux g.coefficient φ i = fun y =>
-      -(∑ j, ∑ l, christoffelOf g.coefficient y i j l * traceRev g.coefficient φ y j l) +
-        ∑ m, ∑ l, christoffelOf g.coefficient y m m l * traceRev g.coefficient φ y i l
+      -(∑ j, ∑ l, christoffelOf g.coefficient y i j l * densityTraceReverse g.coefficient φ y j l) +
+        ∑ m, ∑ l, christoffelOf g.coefficient y m m l * densityTraceReverse g.coefficient φ y i l
       from rfl, h.fderiv]
     simp only [add_apply, neg_apply, FunLike.coe_sum, Finset.sum_apply, smul_apply,
       smul_eq_mul]
@@ -678,11 +748,11 @@ theorem weakEinsteinDensity_eq_of_mem (hφ : ∀ j l, ContDiff ℝ ∞ fun x => 
   rw [show weakEinsteinDensity g.coefficient φ x = _ from weak_algebra
     (fun i j l => christoffelOf g.coefficient x i j l)
     (fun i j l m => fderiv ℝ (fun y => christoffelOf g.coefficient y i j l) x (Pi.single m 1))
-    (fun j l => traceRev g.coefficient φ x j l)
-    (fun j l m => fderiv ℝ (fun y => traceRev g.coefficient φ y j l) x (Pi.single m 1))]
+    (fun j l => densityTraceReverse g.coefficient φ x j l)
+    (fun j l m => fderiv ℝ (fun y => densityTraceReverse g.coefficient φ y j l) x (Pi.single m 1))]
   congr 1
   · exact Finset.sum_congr rfl fun i _ => (hV i).symm
-  · exact sum_ricciOf_mul_traceRev g.coefficient φ x
+  · exact sum_ricciOf_mul_densityTraceReverse g.coefficient φ x
 
 end Side
 
@@ -693,35 +763,36 @@ section Off
 variable {C φ : MinkowskiModel d → Matrix (Fin (d + 1)) (Fin (d + 1)) ℝ}
   {x : MinkowskiModel d}
 
-theorem traceRev_eq_zero {y : MinkowskiModel d} (hy : φ y = 0) : traceRev C φ y = 0 := by
-  simp [traceRev, hy]
+theorem densityTraceReverse_eq_zero {y : MinkowskiModel d} (hy : φ y = 0) :
+    densityTraceReverse C φ y = 0 := by
+  simp [densityTraceReverse, hy]
 
-theorem traceRev_eventuallyEq_zero (hx : x ∉ tsupport φ) (j l : Fin (d + 1)) :
-    (fun y => traceRev C φ y j l) =ᶠ[𝓝 x] fun _ => 0 := by
+theorem densityTraceReverse_eventuallyEq_zero (hx : x ∉ tsupport φ) (j l : Fin (d + 1)) :
+    (fun y => densityTraceReverse C φ y j l) =ᶠ[𝓝 x] fun _ => 0 := by
   filter_upwards [notMem_tsupport_iff_eventuallyEq.mp hx] with y hy
-  rw [traceRev_eq_zero hy]
+  rw [densityTraceReverse_eq_zero hy]
   rfl
 
-theorem fderiv_traceRev_eq_zero (hx : x ∉ tsupport φ) (j l : Fin (d + 1)) :
-    fderiv ℝ (fun y => traceRev C φ y j l) x = 0 := by
-  rw [(traceRev_eventuallyEq_zero hx j l).fderiv_eq]
+theorem fderiv_densityTraceReverse_eq_zero (hx : x ∉ tsupport φ) (j l : Fin (d + 1)) :
+    fderiv ℝ (fun y => densityTraceReverse C φ y j l) x = 0 := by
+  rw [(densityTraceReverse_eventuallyEq_zero hx j l).fderiv_eq]
   simp
 
 theorem fderiv_weakFlux_eq_zero (hx : x ∉ tsupport φ) (i : Fin (d + 1)) :
     fderiv ℝ (weakFlux C φ i) x = 0 := by
   have h : weakFlux C φ i =ᶠ[𝓝 x] fun _ => 0 := by
     filter_upwards [notMem_tsupport_iff_eventuallyEq.mp hx] with y hy
-    simp [weakFlux, traceRev_eq_zero hy]
+    simp [weakFlux, densityTraceReverse_eq_zero hy]
   rw [h.fderiv_eq]
   simp
 
 theorem weakEinsteinDensity_eq_zero (hx : x ∉ tsupport φ) : weakEinsteinDensity C φ x = 0 := by
   have h0 : φ x = 0 := image_eq_zero_of_notMem_tsupport hx
-  simp [weakEinsteinDensity, fderiv_traceRev_eq_zero hx, traceRev_eq_zero h0]
+  simp [weakEinsteinDensity, fderiv_densityTraceReverse_eq_zero hx, densityTraceReverse_eq_zero h0]
 
 theorem weakFlux_eq_zero {y : MinkowskiModel d} (hy : φ y = 0) (i : Fin (d + 1)) :
     weakFlux C φ i y = 0 := by
-  simp [weakFlux, traceRev_eq_zero hy]
+  simp [weakFlux, densityTraceReverse_eq_zero hy]
 
 end Off
 
@@ -858,25 +929,25 @@ theorem weakFlux_sub_weakFlux {W : Set (MinkowskiModel d)} (hW : IsOpen W)
     refine Finset.sum_congr rfl fun m _ => ?_
     rw [← hjump l m j, ← hjump m j l, ← hjump j l m]
     ring
-  have hTR : traceRev gm.coefficient φ z = traceRev gp.coefficient φ z := by
-    simp only [traceRev, hC0]
+  have hTR : densityTraceReverse gm.coefficient φ z = densityTraceReverse gp.coefficient φ z := by
+    simp only [densityTraceReverse, hC0]
   have hcomm (X : Fin (d + 1) → Fin (d + 1) → ℝ) (Y : Fin (d + 1) → ℝ) :
       ∑ l, (∑ m, X m l) * Y l = ∑ m, ∑ l, X m l * Y l := by
     simp only [Finset.sum_mul]
     exact Finset.sum_comm
   have key : weakFlux gm.coefficient φ k z - weakFlux gp.coefficient φ k z =
       ∑ j, ∑ l, (christoffelOf gp.coefficient z k j l - christoffelOf gm.coefficient z k j l) *
-          traceRev gp.coefficient φ z j l -
+          densityTraceReverse gp.coefficient φ z j l -
         ∑ l, (∑ m, (christoffelOf gp.coefficient z m m l -
-          christoffelOf gm.coefficient z m m l)) * traceRev gp.coefficient φ z k l := by
+          christoffelOf gm.coefficient z m m l)) * densityTraceReverse gp.coefficient φ z k l := by
     rw [hcomm]
     simp only [weakFlux, hTR, sub_mul, Finset.sum_sub_distrib]
     ring
   rw [key]
   simp only [hΓ]
-  have hTRz (j l : Fin (d + 1)) : traceRev gp.coefficient φ z j l =
+  have hTRz (j l : Fin (d + 1)) : densityTraceReverse gp.coefficient φ z j l =
       φ z j l - (∑ m, ∑ n, gp.coefficient z m n * φ z m n) / 2 * (gp.coefficient z)⁻¹ j l := by
-    simp [traceRev]
+    simp [densityTraceReverse]
   simp only [hTRz]
   rw [jump_algebra k hε hrow hcol hirow hicol hγ]
   -- the second fundamental forms and the induced metric
@@ -919,10 +990,10 @@ theorem integrableOn_of_continuousAt {n : ℕ} {f : (Fin n → ℝ) → ℝ} {S 
 theorem weakEinsteinDensity_congr {C C' φ : MinkowskiModel d → Matrix (Fin (d + 1)) (Fin (d + 1)) ℝ}
     {x : MinkowskiModel d} (hC : C =ᶠ[𝓝 x] C') :
     weakEinsteinDensity C φ x = weakEinsteinDensity C' φ x := by
-  have hT (j l : Fin (d + 1)) : (fun y => traceRev C φ y j l) =ᶠ[𝓝 x]
-      fun y => traceRev C' φ y j l := by
+  have hT (j l : Fin (d + 1)) : (fun y => densityTraceReverse C φ y j l) =ᶠ[𝓝 x]
+      fun y => densityTraceReverse C' φ y j l := by
     filter_upwards [hC] with y hy
-    simp only [traceRev, hy]
+    simp only [densityTraceReverse, hy]
   have hd (j l : Fin (d + 1)) := (hT j l).fderiv_eq (𝕜 := ℝ)
   have hv (j l : Fin (d + 1)) := (hT j l).eq_of_nhds
   simp only [weakEinsteinDensity, christoffelOf_congr hC, hd, hv]
@@ -1483,6 +1554,55 @@ theorem contDiffOn_glue_iff_secondFundamental {U : Set (MinkowskiModel d)} (hU :
         have h2 : (1 : ℝ) / (2 * 1) ≠ 0 := by norm_num
         exact mul_left_cancel₀ h2 h
 
+/-- **The coefficients of a coordinate metric are admissible** on every subset of its domain. -/
+theorem isAdmissibleMetric {V : Opens (MinkowskiModel d)} (g : CoordinateMetric σ d V)
+    {U : Set (MinkowskiModel d)} (hU : U ⊆ V) : IsAdmissibleMetric σ U g.coefficient where
+  signature x hx := by
+    obtain ⟨e, he⟩ := g.signature x (hU hx)
+    exact ⟨e, fun v w => by rw [← g.form_apply, he]⟩
+  locallyLipschitzOn i j x hx := by
+    obtain ⟨K, t, ht, hL⟩ := (((g.coefficient_contDiffOn i j).contDiffAt
+      (V.isOpen.mem_nhds (hU hx))).of_le (by simp)).exists_lipschitzOnWith
+    exact ⟨K, t, nhdsWithin_le_nhds ht, hL⟩
+
+/-- **A metric glued `C¹` across the hyperplane is admissible**: on each side it has the signature
+of `σ`, and a `C¹` coefficient on an open set is locally Lipschitz. -/
+theorem isAdmissibleMetric_glue {U : Set (MinkowskiModel d)} (hU : IsOpen U)
+    (hUm : ∀ x ∈ U, x k ≤ 0 → x ∈ Um) (hUp : ∀ x ∈ U, 0 ≤ x k → x ∈ Up)
+    (hC1 : ∀ p q, ContDiffOn ℝ 1 (fun x => glue k gm.coefficient gp.coefficient x p q) U) :
+    IsAdmissibleMetric σ U (glue k gm.coefficient gp.coefficient) where
+  signature x hx := by
+    by_cases h : x k < 0
+    · simp only [glue, h, ↓reduceIte]
+      exact (gm.isAdmissibleMetric (Set.singleton_subset_iff.mpr (hUm x hx h.le))).signature x
+        (Set.mem_singleton x)
+    · simp only [glue, h, ↓reduceIte]
+      exact (gp.isAdmissibleMetric
+        (Set.singleton_subset_iff.mpr (hUp x hx (not_lt.mp h)))).signature x (Set.mem_singleton x)
+  locallyLipschitzOn p q x hx := by
+    obtain ⟨K, t, ht, hL⟩ := ((hC1 p q).contDiffAt (hU.mem_nhds hx)).exists_lipschitzOnWith
+    exact ⟨K, t, nhdsWithin_le_nhds ht, hL⟩
+
 end Regularity
+
+/-! ### Deprecated names -/
+
+@[deprecated densityTraceReverse (since := "2026-12-07")]
+alias traceRev := densityTraceReverse
+
+@[deprecated sum_ricciOf_mul_densityTraceReverse (since := "2026-12-07")]
+alias sum_ricciOf_mul_traceRev := sum_ricciOf_mul_densityTraceReverse
+
+@[deprecated contDiffOn_densityTraceReverse (since := "2026-12-07")]
+alias contDiffOn_traceRev := contDiffOn_densityTraceReverse
+
+@[deprecated densityTraceReverse_eq_zero (since := "2026-12-07")]
+alias traceRev_eq_zero := densityTraceReverse_eq_zero
+
+@[deprecated densityTraceReverse_eventuallyEq_zero (since := "2026-12-07")]
+alias traceRev_eventuallyEq_zero := densityTraceReverse_eventuallyEq_zero
+
+@[deprecated fderiv_densityTraceReverse_eq_zero (since := "2026-12-07")]
+alias fderiv_traceRev_eq_zero := fderiv_densityTraceReverse_eq_zero
 
 end ProjectAinos.SmoothGeometry.CoordinateMetric

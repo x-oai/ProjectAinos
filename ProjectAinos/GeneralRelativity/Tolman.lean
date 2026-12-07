@@ -5,6 +5,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 module
 
 public import ProjectAinos.GeneralRelativity.SphericalAnsatz
+public import ProjectAinos.GeneralRelativity.ComovingSphere
 public import ProjectAinos.GeneralRelativity.EddingtonFinkelstein
 public import ProjectAinos.SmoothGeometry.Lorentzian.Synchronous
 public import ProjectAinos.SmoothGeometry.Lorentzian.CoordinateConservation
@@ -114,12 +115,21 @@ structure Data where
 
 variable (D : Data)
 
-/-- The domain `(τ, R) ∈ S`, `0 < θ < π` in the co-ordinates `(τ, R, θ, φ)`. -/
-def domain : Opens E :=
-  ⟨{x | (x 0, x 1) ∈ D.S ∧ 0 < x 2 ∧ x 2 < Real.pi},
-    (D.isOpen_S.preimage ((continuous_apply 0).prodMk (continuous_apply 1))).inter
-      ((isOpen_lt continuous_const (continuous_apply 2)).inter
-        (isOpen_lt (continuous_apply 2) continuous_const))⟩
+/-- **The common comoving metric data** `A = e^λ`, `r` of the frame (`ComovingSphere.Data`); the
+condition `r′ > 0`, which excludes shell crossing, stays with `Data`. -/
+def Data.toComovingSphere : ComovingSphere.Data where
+  S := D.S
+  A τ R := Real.exp (D.lam τ R)
+  r := D.r
+  isOpen_S := D.isOpen_S
+  contDiffOn_A := D.contDiffOn_lam.exp
+  contDiffOn_r := D.contDiffOn_r
+  A_pos _ _ := Real.exp_pos _
+  r_pos := D.r_pos
+
+/-- The domain `(τ, R) ∈ S`, `0 < θ < π` in the co-ordinates `(τ, R, θ, φ)`, the domain of the
+common comoving metric. -/
+def domain : Opens E := D.toComovingSphere.domain
 
 variable {D} {x : E}
 
@@ -142,7 +152,7 @@ def point (τ R : ℝ) : E := ![τ, R, Real.pi / 2, 0]
 
 /-- The point `(τ, R, π/2, 0)` lies in the domain for every `(τ, R) ∈ S`. -/
 theorem point_mem {τ R : ℝ} (h : (τ, R) ∈ D.S) : point τ R ∈ domain D :=
-  ⟨by simpa [point] using h, by simp [point, Real.pi_pos], by simp [point]; linarith [Real.pi_pos]⟩
+  ⟨h, by simp [point, Real.pi_pos], by simp [point]; linarith [Real.pi_pos]⟩
 
 @[simp] theorem point_zero (τ R : ℝ) : point τ R 0 = τ := rfl
 
@@ -209,34 +219,39 @@ theorem contDiffOn_coefficients (i : Fin 4) :
   · exact (contDiffOn_lift D.contDiffOn_r).pow 2
   · exact ((contDiffOn_lift D.contDiffOn_r).pow 2).mul (hθ.sin.pow 2).contDiffOn
 
+/-- The coefficients are those of the common comoving metric. -/
+theorem coefficients_eq : coefficients D = D.toComovingSphere.coefficients := rfl
+
 variable (D) in
 /-- **The metric of the comoving frame of the dust** (Landau–Lifshitz, (103.1)),
-`ds² = −dτ² + e^{λ(τ,R)} dR² + r(τ, R)² (dθ² + sin²θ dφ²)` on the domain. -/
-def metric : CoordinateMetric .timeNegative 3 (domain D) :=
-  ofDiagonal (coefficients D) contDiffOn_coefficients
-    (fun x _ => by
-      simp only [coefficients, LorentzConvention.timeSign_timeNegative, Matrix.cons_val_zero]
-      norm_num)
-    (fun x hx α => by
-      fin_cases α
-      · simp [coefficients, Real.exp_pos]
-      · simpa [coefficients] using pow_pos (r_pos_of_mem hx) 2
-      · simpa [coefficients] using
-          mul_pos (pow_pos (r_pos_of_mem hx) 2) (pow_pos (sin_pos_of_mem hx) 2))
+`ds² = −dτ² + e^{λ(τ,R)} dR² + r(τ, R)² (dθ² + sin²θ dφ²)` on the domain: the common comoving
+metric `ComovingSphere.Data.metric` with `A = e^λ`. -/
+def metric : CoordinateMetric .timeNegative 3 (domain D) := D.toComovingSphere.metric
+
+/-- The metric is the diagonal metric of `coefficients`. -/
+theorem metric_eq_ofDiagonal :
+    metric D = ofDiagonal (coefficients D) contDiffOn_coefficients
+      (fun x _ => by
+        simp only [coefficients, LorentzConvention.timeSign_timeNegative, Matrix.cons_val_zero]
+        norm_num)
+      (fun x hx α => by
+        fin_cases α
+        · simp [coefficients, Real.exp_pos]
+        · simpa [coefficients] using pow_pos (r_pos_of_mem hx) 2
+        · simpa [coefficients] using
+            mul_pos (pow_pos (r_pos_of_mem hx) 2) (pow_pos (sin_pos_of_mem hx) 2)) := rfl
 
 /-- The matrix of coefficients of the metric is `diag(−1, e^λ, r², r² sin²θ)`. -/
 theorem coefficient_metric (y : E) :
     (metric D).coefficient y = Matrix.diagonal (coefficients D y) :=
-  coefficient_ofDiagonal _ _ _ _ y
+  D.toComovingSphere.coefficient_metric y
 
 /-- The form of the metric: `g(v, w) = −v⁰w⁰ + e^λ v¹w¹ + r² v²w² + r² sin²θ v³w³`. -/
 theorem metric_form_apply (y v w : E) :
     (metric D).form y v w = -(v 0 * w 0) + Real.exp (D.lam (y 0) (y 1)) * (v 1 * w 1) +
       D.r (y 0) (y 1) ^ 2 * (v 2 * w 2) +
-        D.r (y 0) (y 1) ^ 2 * Real.sin (y 2) ^ 2 * (v 3 * w 3) := by
-  simp only [metric, ofDiagonal_form, diagonalForm_apply, sum_four, coefficients]
-  simp
-  ring
+        D.r (y 0) (y 1) ^ 2 * Real.sin (y 2) ^ 2 * (v 3 * w 3) :=
+  D.toComovingSphere.metric_form_apply y v w
 
 /-- **The frame is synchronous**: `g₀₀ = −1` and `g₀α = 0` (Landau–Lifshitz, §97). -/
 theorem isSynchronous : (metric D).IsSynchronous := by
@@ -343,7 +358,7 @@ theorem christoffelOf_eq (hx : x ∈ domain D) (k i j : Fin 4) :
   have he := (Real.exp_pos (D.lam (x 0) (x 1))).ne'
   have hr := (r_pos_of_mem hx).ne'
   have hs := (sin_pos_of_mem hx).ne'
-  rw [metric, christoffelOf_ofDiagonal _ _ _ _ x (coefficients_ne_zero hx)]
+  rw [metric_eq_ofDiagonal, christoffelOf_ofDiagonal _ _ _ _ x (coefficients_ne_zero hx)]
   simp only [fderiv_coefficients hx]
   fin_cases k <;> fin_cases i <;> fin_cases j <;>
     simp [christoffel, gamma011, gamma022, gamma033, gamma101, gamma111, gamma122, gamma133,

@@ -831,7 +831,11 @@ public import ProjectAinos.SpecialRelativity.TwoBodyFibre
 public import ProjectAinos.SpecialRelativity.TwoBodyMeasure
 public import ProjectAinos.SpecialRelativity.Velocity
 public import ProjectAinos.StatisticalMechanics.BoltzmannEntropy
+public import ProjectAinos.StatisticalMechanics.Examples
+public import ProjectAinos.StatisticalMechanics.GibbsEntropy
 public import ProjectAinos.StatisticalMechanics.Microcanonical
+public import ProjectAinos.StatisticalMechanics.Oscillator
+public import ProjectAinos.StatisticalMechanics.Residence
 public import ProjectAinos.Thermodynamics.AdiabatUniqueness
 public import ProjectAinos.Thermodynamics.AtomicObstruction
 public import ProjectAinos.Thermodynamics.AtomicProcesses

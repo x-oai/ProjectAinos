@@ -86,7 +86,17 @@ and thermodynamic limits connect these questions to Topic 1. [Provisional plan (
 This topic uses the finite quantum systems of Topic 7 to give circuits, measurements,
 and noisy channels a common mathematical semantics. It develops quantum algorithms,
 communication protocols, and error correction. Quantum entropy and distinguishability
-also give tools for comparing subsystem states in Topic 9. [Provisional plan (#202)](https://github.com/x-oai/ProjectAinos/issues/202)
+also give tools for comparing subsystem states in Topic 9. For v0.1 the Lean library proves
+the five initial targets of the plan for finite systems. Completely positive, trace-preserving
+maps are closed under composition and tensor products between any dimensions, and unitary
+gates, partial traces and the Lüders instrument are examples. The Bell state has maximally
+mixed marginals, and two distinct, nonorthogonal pure states have no common cloner.
+Teleportation, with the two-bit record discarded, is the identity channel, also on inputs
+entangled with a reference. The three-qubit repetition code corrects every single bit flip and
+not a phase flip. The quantum Fourier transform is unitary and factors into the qubit circuit,
+and the Bernstein–Vazirani circuit finds the hidden string with one query and probability one.
+[Guide and v0.1 ledger](docs/quantum-information.md#ledger) ·
+[Provisional plan (#202)](https://github.com/x-oai/ProjectAinos/issues/202)
 
 ## Further reading
 

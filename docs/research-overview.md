@@ -279,7 +279,18 @@ the Fubini–Study Poisson structure, and spin one-half with the covering `SU(2)
 spins and the trace obstruction to a finite canonical commutation relation.
 [Guide and v0.1 ledger](quantum-mechanics.md#ledger) · [Formalization notes](quantum-mechanics-notes.md)
 
-The research plan continues with [Topics 8–10](../README.md#8-quantum-field-theory-weinberg-20).
+## Quantum information
+
+Topic 10 follows the provisional plan after Nielsen and Chuang. [Research plan (issue #202)](https://github.com/x-oai/ProjectAinos/issues/202)
+
+The five initial targets of the plan are proved for finite systems: channels and instruments
+with their closure under composition and tensor products, the Bell marginals and no-cloning,
+teleportation as the identity channel, exact recovery by the three-qubit repetition code with a
+phase-flip counterexample, and the circuit of the quantum Fourier transform with the
+Bernstein–Vazirani algorithm.
+[Guide and v0.1 ledger](quantum-information.md#ledger) · [Formalization notes](quantum-information-notes.md)
+
+The research plan continues with [Topics 8 and 9](../README.md#8-quantum-field-theory-weinberg-20).
 
 ## Shared smooth algebra and geometry
 

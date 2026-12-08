@@ -1440,6 +1440,27 @@ the trace obstruction to `[X, P] = iħ`. All 4 rows of the
 [v0.1 ledger](quantum-mechanics.md#ledger) are proved. Observations QM01–QM09, including the
 defaults of v0.1, are in the [notes](quantum-mechanics-notes.md).
 
+## Quantum Information
+
+Topic 10 ([issue #202](https://github.com/x-oai/ProjectAinos/issues/202)) works in
+`QuantumInformation/`, with the composite systems in `QuantumMechanics/Finite/Composite.lean`,
+which proves the partial traces positive, trace preserving and dual to `A ↦ A ⊗ 1` through
+their Kraus form. `Channel` defines complete positivity by blockwise amplification with every
+finite reference system and proves its closure under composition and under tensor products of
+maps between different dimensions. `Kraus` proves Kraus maps completely positive and builds the
+unitary channels, the partial-trace channels, instruments and the Lüders instrument.
+`Entanglement` proves that the maximally entangled state is pure with maximally mixed
+marginals, and `NoCloning` proves that one unitary and one pure blank clone two pure states
+only if they are equal or orthogonal, with the basis cloner as calibration. `Teleportation`
+composes the Bell pair, the Bell measurement with Pauli corrections and the discarding of the
+record into the identity channel. `RepetitionCode` proves exact recovery from
+`{I, X₁, X₂, X₃}` through a table checked by `decide`, and that the phase flip acts as the
+logical `Z`. `Fourier` proves the quantum Fourier transform unitary, relates it to Mathlib's
+discrete transform and proves the product formula with its controlled phases, and
+`BernsteinVazirani` proves that one query finds the hidden string with probability one. All 5
+rows of the [v0.1 ledger](quantum-information.md#ledger) are proved. Observations QI01–QI08,
+including the defaults of v0.1, are in the [notes](quantum-information-notes.md).
+
 ## Quantum Field Theory Prototype
 
 `QuantumFieldTheory/SmearedField` defines a Hermitian scalar smeared field on a common dense invariant domain, proves closability of its operators, and proves positivity of finite sums of vacuum words. It is an initial part of Gate A of [issue #46](https://github.com/MGYamada/ProjectAinos/issues/46).

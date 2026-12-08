@@ -302,7 +302,19 @@ state with a degeneracy test and a stationary nonequilibrium state, and the conv
 block marginals to a product Gibbs state.
 [Guide and v0.1 ledger](quantum-statistical-mechanics.md#ledger) · [Formalization notes](quantum-statistical-mechanics-notes.md)
 
-The research plan continues with [Topic 8](../README.md#8-quantum-field-theory-weinberg-20).
+## Quantum field theory
+
+Topic 8 follows the provisional plan after Weinberg and the Wightman and Osterwalder–Schrader
+programs. [Research plan (issue #46)](https://github.com/x-oai/ProjectAinos/issues/46)
+
+Four of the five initial targets are proved for the free massive scalar field and the lattice:
+the two-point function with its positivity, its covariance under translations and orthochronous
+Lorentz transformations, the spectral condition and the Klein–Gordon equation, the one-particle
+Hilbert space with its unitary Poincaré operators, and the reflection positivity of the Gaussian
+covariance on a periodic lattice. Locality is proved for real tests invariant under a common time
+reflection; the general case is closed with a stated remainder, because it needs the
+Paley–Wiener–Schwartz theorem.
+[Guide and v0.1 ledger](quantum-field-theory.md#ledger) · [Formalization notes](quantum-field-theory-notes.md)
 
 ## Shared smooth algebra and geometry
 

@@ -72,6 +72,10 @@ website:
         contents:
           - quantum-statistical-mechanics.qmd
           - quantum-statistical-mechanics-notes.qmd
+      - section: Quantum field theory
+        contents:
+          - quantum-field-theory.qmd
+          - quantum-field-theory-notes.qmd
       - section: Quantum prototypes
         contents:
           - quantum-mechanics-prototype.qmd

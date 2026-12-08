@@ -162,4 +162,5 @@ following defaults.
 
 **Interface decision.** The library implements these defaults.
 
-**Proof status.** Recorded for the decision of the user.
+**Proof status.** The user accepted all six defaults on 2026-12-08, together with those of the
+other quantum topics of v0.1.

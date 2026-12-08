@@ -1494,14 +1494,18 @@ translations and orthochronous Lorentz transformations from the invariance of th
 the spectral condition, and the Klein–Gordon equation through the Fourier transform of
 derivatives. `Locality` proves that the commutator of real tests is odd under time reversal, by
 the conjugation symmetry of real Fourier transforms and the parity of the shell, and derives the
-commutation of tests invariant under a common time reflection. `OneParticle` proves the
+commutation of tests invariant under a common time reflection. `Wedge` continues the two-point
+function in a complex boost and proves that real tests in opposite wedges commute;
+`SpacelikeLocality` reduces spacelike separated supports to that case by translations, spatial
+rotations, a partition of unity and the Schwartz truncation of the shared
+`SmoothGeometry.Fourier.SchwartzTruncation`. `OneParticle` proves the
 two-point function a positive kernel of the imported `YM` code, adds the uniqueness of its
 realisations up to unitary equivalence, and identifies the one-particle space with unitary
 translations and Lorentz transformations. `Lattice.ReflectionPositivity` proves the reflection
 positivity of `A⁻¹` by harmonic extension and applies it to `m² − Δ + K` on `ZMod (2N) × S`.
-Rows 8A, 8B, 8D and 8E of the [v0.1 ledger](quantum-field-theory.md#ledger) are proved, and row
-8C is closed with a stated remainder. Observations QFT01–QFT07, including the defaults of v0.1,
-are in the [notes](quantum-field-theory-notes.md).
+All 5 rows of the [v0.1 ledger](quantum-field-theory.md#ledger) are proved. Observations
+QFT01–QFT08, including the defaults of v0.1 and the correction of QFT04, are in the
+[notes](quantum-field-theory-notes.md).
 
 ## Quantum Field Theory Prototype
 

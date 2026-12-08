@@ -17,10 +17,9 @@ plans record the remaining proof obligations. Full textbook coverage and the
 advanced targets in each plan belong to later milestones.
 
 The milestone's Lean requirement is met. Each of Topics 6–10 has a guide with a
-v0.1 ledger, and 29 of the 30 ledger rows are proved. The remaining row, general
-locality of the free field (8C), is closed with a stated remainder. The defaults
-for the open interface choices, accepted on 2026-12-08, are recorded at the end
-of each topic's notes.
+v0.1 ledger, and all 30 ledger rows are proved. The defaults for the open
+interface choices, accepted on 2026-12-08, are recorded at the end of each
+topic's notes.
 
 ## Table of Contents
 
@@ -83,10 +82,10 @@ two-point package of the free massive scalar field and the first step of the Euc
 program. The two-point function is the inner product of the Fourier transforms of the tests
 restricted to the mass shell. It is continuous, Hermitian and positive, invariant under
 translations and orthochronous Lorentz transformations, supported in the forward spectrum, and
-annihilated by the Klein–Gordon operator. The commutator of real tests is odd under time
-reversal, so tests invariant under a common time reflection commute in every frame. The general
-locality theorem needs the Paley–Wiener–Schwartz theorem, which Mathlib lacks, and that row is
-closed with a stated remainder. The positive kernel determines the one-particle space up to
+annihilated by the Klein–Gordon operator. Real tests with spacelike separated supports commute:
+the two-point function is continued analytically in a complex boost, which proves locality for
+tests in opposite wedges, and translations, rotations, a partition of unity and truncation extend
+it to all spacelike separated Schwartz tests. The positive kernel determines the one-particle space up to
 unitary equivalence, and the Poincaré transformations act on it by unitary operators. The
 lattice Gaussian covariance `(m² − Δ)⁻¹` on a periodic lattice is reflection positive.
 [Guide and v0.1 ledger](docs/quantum-field-theory.md#ledger) ·

@@ -23,9 +23,9 @@ time reflection, in any Lorentz frame and about any point (`commutator_eq_zero_o
 are an instance (`commutator_evenBump_spacePoint`).
 
 The commutator of two spacelike separated real tests without a common reflection symmetry also
-vanishes, because the Pauli–Jordan distribution is supported in the closed light cone. That
-support statement needs the Paley–Wiener–Schwartz theorem or the finite propagation speed of the
-Klein–Gordon equation, and neither is in Mathlib; it is not proved here.
+vanishes (`commutator_eq_zero_of_spacelikeSeparated` in `SpacelikeLocality`). That proof
+continues the two-point function in a complex boost (`Wedge`) and needs neither the
+Paley–Wiener–Schwartz theorem nor the finite propagation speed of the Klein–Gordon equation.
 -/
 
 @[expose] public section

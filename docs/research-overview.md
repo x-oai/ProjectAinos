@@ -307,12 +307,12 @@ block marginals to a product Gibbs state.
 Topic 8 follows the provisional plan after Weinberg and the Wightman and Osterwalder–Schrader
 programs. [Research plan (issue #46)](https://github.com/x-oai/ProjectAinos/issues/46)
 
-Four of the five initial targets are proved for the free massive scalar field and the lattice:
-the two-point function with its positivity, its covariance under translations and orthochronous
-Lorentz transformations, the spectral condition and the Klein–Gordon equation, the one-particle
-Hilbert space with its unitary Poincaré operators, and the reflection positivity of the Gaussian
-covariance on a periodic lattice. Locality is proved for real tests invariant under a common time
-reflection; the general case is closed with a stated remainder, because it needs the
+All five initial targets are proved for the free massive scalar field and the lattice: the
+two-point function with its positivity, its covariance under translations and orthochronous
+Lorentz transformations, the spectral condition and the Klein–Gordon equation, locality for all
+real tests with spacelike separated supports, the one-particle Hilbert space with its unitary
+Poincaré operators, and the reflection positivity of the Gaussian covariance on a periodic
+lattice. Locality is proved by analytic continuation in a complex boost, without the
 Paley–Wiener–Schwartz theorem.
 [Guide and v0.1 ledger](quantum-field-theory.md#ledger) · [Formalization notes](quantum-field-theory-notes.md)
 

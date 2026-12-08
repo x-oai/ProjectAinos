@@ -84,7 +84,8 @@ distributions with the Paley–Wiener–Schwartz theorem, or for the energy meth
 
 **Proof status.** `twoPoint_timeReversal`, `commutator_timeReversal`,
 `commutator_translate_lorentz` and `commutator_evenBump_spacePoint` are proved. Locality for all
-spacelike separated real tests is not proved.
+spacelike separated real tests is not proved here; QFT08 corrects the judgement that it needs
+the Paley–Wiener–Schwartz theorem and proves it.
 [Locality.lean](../ProjectAinos/QuantumFieldTheory/FreeField/Locality.lean)
 
 ## QFT05. Uniqueness of the realisation of a positive kernel
@@ -157,4 +158,39 @@ following defaults.
 **Interface decision.** The library implements these defaults.
 
 **Proof status.** The user accepted all seven defaults on 2026-12-08, together with those of the
-other quantum topics of v0.1.
+other quantum topics of v0.1. Default 4 is superseded by QFT08: row 8C is now *proved*.
+
+## QFT08. Locality by a complex boost, without Paley–Wiener–Schwartz
+
+**Observation.** QFT04 judged that locality for all spacelike separated real tests needs the
+support of the Pauli–Jordan distribution, hence the Paley–Wiener–Schwartz theorem or the energy
+method. That judgement was wrong: the analytic continuation in a complex boost, the mechanism of
+the Bisognano–Wichmann theorem, needs only Cauchy's theorem in one variable and estimates of
+ordinary integrals. For tests in the left wedge `|x₀| ≤ −x₁` and momenta in the closed future
+cone, the phase `e^{i x·Λ(θ)p}` is bounded for `0 ≤ Im θ ≤ π`, and two integrations by parts give
+a decay `(1 + ‖p‖)⁻²` uniform in `θ`. The wedge function `G(θ) = ∫ f̂_θ ĝ_θ dπ/E` is holomorphic
+in the strip and invariant under real boosts, so it is constant; its values at `0` and `iπ` are
+`W(f, g)` and `W(g, f)` after a point reflection of `f`. A translation to the midpoint and a
+spatial rotation put any two small spacelike separated tests into opposite wedges, a partition
+of unity handles compact supports, and a truncation that converges in the Schwartz topology
+handles the rest. Mathlib has no density of compactly supported smooth functions in the Schwartz
+space; the shared module `SmoothGeometry.Fourier.SchwartzTruncation` proves the sequential form,
+with every seminorm of `χ(x/(n + 1)) f − f` bounded by `C/(n + 1)`.
+
+**Interface decision.** Row 8C is promoted from *informal* to *proved*, with the scope of all
+real Schwartz tests whose closed supports are spacelike separated
+(`twoPoint_comm_of_spacelikeSeparated`, `commutator_eq_zero_of_spacelikeSeparated`). The
+hypotheses are those of the target: reality of both tests and `SpacelikeSeparated f g`; no
+compactness is assumed. The theorem for compact supports is kept as
+`twoPoint_comm_of_spacelikeSeparated_of_compact`. The Pauli–Jordan distribution is not
+introduced; the reflection results of QFT04 remain as the elementary special case. The
+truncation lives in a shared directory because it imports no physics.
+
+**Proof status.** `twoPoint_comm_of_wedge`, `twoPoint_comm_of_near`,
+`twoPoint_comm_of_spacelikeSeparated_of_compact`, `SchwartzTruncation.tendsto_truncate`,
+`twoPoint_comm_of_spacelikeSeparated` and `commutator_eq_zero_of_spacelikeSeparated` are proved
+with the axioms `propext`, `Classical.choice` and `Quot.sound`. The locality of field operators
+on a Fock space, and locality for the `n`-point functions, remain with the later milestones.
+[Wedge.lean](../ProjectAinos/QuantumFieldTheory/FreeField/Wedge.lean) ·
+[SpacelikeLocality.lean](../ProjectAinos/QuantumFieldTheory/FreeField/SpacelikeLocality.lean) ·
+[SchwartzTruncation.lean](../ProjectAinos/SmoothGeometry/Fourier/SchwartzTruncation.lean)

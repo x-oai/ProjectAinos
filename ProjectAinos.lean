@@ -390,7 +390,16 @@ public import ProjectAinos.Mechanics.TwoBody.Collisions
 public import ProjectAinos.Mechanics.TwoBody.Kinematics
 public import ProjectAinos.QuantumFieldTheory.LocalityExamples
 public import ProjectAinos.QuantumFieldTheory.SmearedField
+public import ProjectAinos.QuantumInformation.BernsteinVazirani
+public import ProjectAinos.QuantumInformation.Channel
+public import ProjectAinos.QuantumInformation.Entanglement
+public import ProjectAinos.QuantumInformation.Fourier
+public import ProjectAinos.QuantumInformation.Kraus
+public import ProjectAinos.QuantumInformation.NoCloning
+public import ProjectAinos.QuantumInformation.RepetitionCode
+public import ProjectAinos.QuantumInformation.Teleportation
 public import ProjectAinos.QuantumMechanics.Finite.Commutator
+public import ProjectAinos.QuantumMechanics.Finite.Composite
 public import ProjectAinos.QuantumMechanics.Finite.Dynamics
 public import ProjectAinos.QuantumMechanics.Finite.Examples
 public import ProjectAinos.QuantumMechanics.Finite.Measurement

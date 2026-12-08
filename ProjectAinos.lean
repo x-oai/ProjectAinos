@@ -411,6 +411,11 @@ public import ProjectAinos.QuantumMechanics.Finite.State
 public import ProjectAinos.QuantumMechanics.Finite.TwoSpin
 public import ProjectAinos.QuantumMechanics.Pauli
 public import ProjectAinos.QuantumMechanics.Qubit
+public import ProjectAinos.QuantumStatisticalMechanics.BlockMarginal
+public import ProjectAinos.QuantumStatisticalMechanics.Ensembles
+public import ProjectAinos.QuantumStatisticalMechanics.Equilibration
+public import ProjectAinos.QuantumStatisticalMechanics.Spins
+public import ProjectAinos.QuantumStatisticalMechanics.Typicality
 public import ProjectAinos.SmoothAlgebra.Basic
 public import ProjectAinos.SmoothAlgebra.Category
 public import ProjectAinos.SmoothAlgebra.Congruence
@@ -496,6 +501,7 @@ public import ProjectAinos.SmoothGeometry.Euclidean.PolarIntegral
 public import ProjectAinos.SmoothGeometry.Euclidean.PolarLIntegral
 public import ProjectAinos.SmoothGeometry.Euclidean.Similarity
 public import ProjectAinos.SmoothGeometry.Euclidean.SphereIntegral
+public import ProjectAinos.SmoothGeometry.Euclidean.SphereInvariance
 public import ProjectAinos.SmoothGeometry.Examples
 public import ProjectAinos.SmoothGeometry.Fourier.CompactSynthesis
 public import ProjectAinos.SmoothGeometry.Fourier.PeriodicSeries
@@ -815,6 +821,7 @@ public import ProjectAinos.SpecialFunctions.SphericalHarmonics
 public import ProjectAinos.SpecialFunctions.SphericalOrthogonality
 public import ProjectAinos.SpecialFunctions.SphericalPolarCompleteness
 public import ProjectAinos.SpecialFunctions.StationaryPhase
+public import ProjectAinos.SpecialFunctions.TimeAverage
 public import ProjectAinos.SpecialFunctions.ZonalHarmonics
 public import ProjectAinos.SpecialRelativity.Boost
 public import ProjectAinos.SpecialRelativity.Causality

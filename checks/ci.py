@@ -13,7 +13,7 @@ SUBJECTS = {
     "thermodynamics": ("Thermodynamics",),
     "mechanics": (
         "Mechanics", "SmoothAlgebra", "Variational", "StatisticalMechanics", "QuantumMechanics",
-        "QuantumInformation",
+        "QuantumInformation", "QuantumStatisticalMechanics",
     ),
     "classical-fields": (
         "SpecialRelativity", "Electrodynamics", "GeneralRelativity", "SmoothGeometry",

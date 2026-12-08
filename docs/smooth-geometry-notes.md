@@ -476,3 +476,11 @@ bundle.
 **Interface decision.** `SmoothBundle.Connection`, `homConnection`, `Shape.connection` and `Connection.IsLocallyRegular` in `Tensor/ShapeDerivative.lean`; the earlier bilinear and trilinear derivatives stay, with recovery theorems. Instance search finds no norm on `(E →L ℝ) →L (E →L ℝ) →L ℝ` (as in G03.1), so the contravariant formula is stated with the model `((Shape.mixed 2 0).bundle I).Model`; `rw [neg_smul]` fails on covector-valued scalar multiples, as in G02, and the term `neg_smul _ _` works.
 
 **Proof status.** Proved and built; this closes the §85 remainder (R1 on [#187](https://github.com/MGYamada/ProjectAinos/issues/187)). [ShapeDerivative](../ProjectAinos/SmoothGeometry/Tensor/ShapeDerivative.lean) · [ShapeDerivativeEvaluation](../ProjectAinos/SmoothGeometry/Tensor/ShapeDerivativeEvaluation.lean) · [Lorentzian ShapeDerivative](../ProjectAinos/SmoothGeometry/Lorentzian/ShapeDerivative.lean) · [Examples](../ProjectAinos/SmoothGeometry/Lorentzian/ShapeDerivativeExamples.lean)
+
+## G19. The sphere measure is invariant under every linear isometry
+
+**Observation.** G12's cone argument for the unit two-sphere uses only that a linear isometry preserves the volume of `ℝ³` and maps the unit ball and the cone over a set of the sphere to themselves, so it holds in every finite-dimensional real inner product space for Mathlib's surface measure `toSphere`. Coordinate reflections and transpositions are such isometries; they make the mixed second moments of the normalized measure vanish and the diagonal ones equal, and the constraint `∑ xₐ² = 1` gives `∫ xₐ x_b = δ_{ab}/d`. Topic 9 uses these moments for the mean projector of a uniformly distributed unit vector of an energy shell.
+
+**Interface decision.** `SmoothGeometry/Euclidean/SphereInvariance.lean` imports only Mathlib and gives `measurePreserving_sphereEquiv`, `integral_sphere_comp_linearIsometryEquiv`, the probability measure `uniformSphere E` for nontrivial `E`, and `integral_coord_mul_coord` on `EuclideanSpace ℝ ι`.
+
+**Proof status.** Proved and built. [SphereInvariance](../ProjectAinos/SmoothGeometry/Euclidean/SphereInvariance.lean)

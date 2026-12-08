@@ -39,3 +39,16 @@ it. The derivative `hasDerivAt_regularized` is public. `M_one_zero` and
 does not, at `a = 1`, `b = 0`.
 
 **Proof status.** Proved. [Kummer](../ProjectAinos/SpecialFunctions/Kummer.lean)
+
+## SF03. Cesàro averages of oscillations
+
+**Observation.** The infinite-time average of a finite sum of oscillations `e^{iωt}` reduces to
+one limit: `T⁻¹ ∫₀ᵀ e^{iωt} dt` tends to `1` for `ω = 0` and to `0` otherwise, because the
+integral is bounded by `2/|ω|`. Mathlib has the integral of `e^{ct}` on an interval but no
+averages over growing intervals.
+
+**Interface decision.** `SpecialFunctions/TimeAverage.lean` imports only Mathlib and defines
+`cesaroAverage f T = T⁻¹ ∫₀ᵀ f` for `f : ℝ → ℂ`, with its linearity and
+`tendsto_cesaroAverage_exp`. Topic 9 applies it to each entry of a matrix-valued evolution.
+
+**Proof status.** Proved. [TimeAverage](../ProjectAinos/SpecialFunctions/TimeAverage.lean)

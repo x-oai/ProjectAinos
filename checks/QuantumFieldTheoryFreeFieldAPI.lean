@@ -5,19 +5,21 @@ Released under Apache 2.0 license as described in the file LICENSE.
 module
 
 import ProjectAinos.QuantumFieldTheory.FreeField.Locality
+import ProjectAinos.QuantumFieldTheory.FreeField.SpacelikeLocality
 import ProjectAinos.QuantumFieldTheory.FreeField.OneParticle
 import ProjectAinos.QuantumFieldTheory.Lattice.ReflectionPositivity
 import Lean.Util.CollectAxioms
 
 /-! Public API and transitive axiom audit for the free scalar field and the lattice reflection
-positivity of Topic 8 (rows 8A–8E). -/
+positivity of Topic 8 (rows 8A–8E), with the truncation of Schwartz tests that row 8C uses. -/
 
 open MeasureTheory SchwartzMap Complex
-open scoped SchwartzMap InnerProductSpace LineDeriv ComplexOrder
+open scoped SchwartzMap InnerProductSpace LineDeriv ComplexOrder ContDiff
 open ProjectAinos.QuantumFieldTheory ProjectAinos.QuantumFieldTheory.FreeField
 open ProjectAinos.SpecialRelativity ProjectAinos.SmoothGeometry.Minkowski
+open ProjectAinos.SmoothGeometry.Fourier.SchwartzTruncation
 
-universe u_1
+universe u_1 u_2
 
 /-! ### 8A: the two-point function -/
 
@@ -544,6 +546,918 @@ example :
           twoPoint m ((lorentz timeReversal) f) ((lorentz timeReversal) g) = twoPoint m g f :=
   @ProjectAinos.QuantumFieldTheory.FreeField.twoPoint_timeReversal
 
+/-! ### 8C: complex boosts and locality in opposite wedges -/
+
+example :
+    ∀ (x p : Spacetime),
+      (pair x) p =
+        x (0 : Fin ((3 : ℕ) + (1 : ℕ))) * p (0 : Fin ((3 : ℕ) + (1 : ℕ))) -
+              x (1 : Fin ((3 : ℕ) + (1 : ℕ))) *
+                p (1 : Fin ((3 : ℕ) + (1 : ℕ))) -
+            x (2 : Fin ((3 : ℕ) + (1 : ℕ))) *
+              p (2 : Fin ((3 : ℕ) + (1 : ℕ))) -
+          x (3 : Fin ((3 : ℕ) + (1 : ℕ))) * p (3 : Fin ((3 : ℕ) + (1 : ℕ))) :=
+  @ProjectAinos.QuantumFieldTheory.FreeField.pair_coord
+
+noncomputable example :
+    ℂ → Spacetime → Spacetime →L[ℝ] ℂ :=
+  @ProjectAinos.QuantumFieldTheory.FreeField.boostForm
+
+example :
+    ∀ (θ : ℂ) (p x : Spacetime),
+      (boostForm θ p) x =
+        ↑(x (0 : Fin ((3 : ℕ) + (1 : ℕ))) *
+                    p (0 : Fin ((3 : ℕ) + (1 : ℕ))) -
+                  x (1 : Fin ((3 : ℕ) + (1 : ℕ))) *
+                    p (1 : Fin ((3 : ℕ) + (1 : ℕ)))) *
+              cosh θ +
+            ↑(x (0 : Fin ((3 : ℕ) + (1 : ℕ))) *
+                    p (1 : Fin ((3 : ℕ) + (1 : ℕ))) -
+                  x (1 : Fin ((3 : ℕ) + (1 : ℕ))) *
+                    p (0 : Fin ((3 : ℕ) + (1 : ℕ)))) *
+              sinh θ -
+          ↑(x (2 : Fin ((3 : ℕ) + (1 : ℕ))) *
+                p (2 : Fin ((3 : ℕ) + (1 : ℕ))) +
+              x (3 : Fin ((3 : ℕ) + (1 : ℕ))) *
+                p (3 : Fin ((3 : ℕ) + (1 : ℕ)))) :=
+  @ProjectAinos.QuantumFieldTheory.FreeField.boostForm_apply
+
+example :
+    ∀ (p x : Spacetime), (boostForm (0 : ℂ) p) x = ↑((pair x) p) :=
+  @ProjectAinos.QuantumFieldTheory.FreeField.boostForm_zero
+
+noncomputable example :
+    Set Spacetime :=
+  @ProjectAinos.QuantumFieldTheory.FreeField.leftWedge
+
+noncomputable example :
+    Set Spacetime :=
+  @ProjectAinos.QuantumFieldTheory.FreeField.rightWedge
+
+example :
+    IsClosed leftWedge :=
+  @ProjectAinos.QuantumFieldTheory.FreeField.isClosed_leftWedge
+
+example :
+    IsClosed rightWedge :=
+  @ProjectAinos.QuantumFieldTheory.FreeField.isClosed_rightWedge
+
+example :
+    ∀ (θ : ℂ),
+      cosh θ =
+        ↑(Real.cosh θ.re * Real.cos θ.im) +
+          ↑(Real.sinh θ.re * Real.sin θ.im) * I :=
+  @ProjectAinos.QuantumFieldTheory.FreeField.cosh_eq_re_im
+
+example :
+    ∀ (θ : ℂ),
+      sinh θ =
+        ↑(Real.sinh θ.re * Real.cos θ.im) +
+          ↑(Real.cosh θ.re * Real.sin θ.im) * I :=
+  @ProjectAinos.QuantumFieldTheory.FreeField.sinh_eq_re_im
+
+example :
+    ∀ (θ : ℂ) (p x : Spacetime),
+      ((boostForm θ p) x).im =
+        Real.sin θ.im *
+          (x (0 : Fin ((3 : ℕ) + (1 : ℕ))) *
+              (Real.sinh θ.re * p (0 : Fin ((3 : ℕ) + (1 : ℕ))) +
+                Real.cosh θ.re * p (1 : Fin ((3 : ℕ) + (1 : ℕ)))) -
+            x (1 : Fin ((3 : ℕ) + (1 : ℕ))) *
+              (Real.cosh θ.re * p (0 : Fin ((3 : ℕ) + (1 : ℕ))) +
+                Real.sinh θ.re * p (1 : Fin ((3 : ℕ) + (1 : ℕ))))) :=
+  @ProjectAinos.QuantumFieldTheory.FreeField.boostForm_im
+
+example :
+    ∀ {p : Spacetime},
+      |p (1 : Fin ((3 : ℕ) + (1 : ℕ)))| ≤ p (0 : Fin ((3 : ℕ) + (1 : ℕ))) →
+        ∀ (s : ℝ),
+          |Real.sinh s * p (0 : Fin ((3 : ℕ) + (1 : ℕ))) +
+                Real.cosh s * p (1 : Fin ((3 : ℕ) + (1 : ℕ)))| ≤
+            Real.cosh s * p (0 : Fin ((3 : ℕ) + (1 : ℕ))) +
+              Real.sinh s * p (1 : Fin ((3 : ℕ) + (1 : ℕ))) :=
+  @ProjectAinos.QuantumFieldTheory.FreeField.abs_boost_le
+
+example :
+    ∀ {θ : ℂ},
+      (0 : ℝ) ≤ θ.im ∧ θ.im ≤ Real.pi →
+        ∀ {p : Spacetime},
+          |p (1 : Fin ((3 : ℕ) + (1 : ℕ)))| ≤
+              p (0 : Fin ((3 : ℕ) + (1 : ℕ))) →
+            ∀ {x : Spacetime},
+              x ∈ leftWedge → (0 : ℝ) ≤ ((boostForm θ p) x).im :=
+  @ProjectAinos.QuantumFieldTheory.FreeField.boostForm_im_nonneg
+
+example :
+    ∀ {p : Spacetime},
+      FutureCausal p →
+        |p (1 : Fin ((3 : ℕ) + (1 : ℕ)))| ≤ p (0 : Fin ((3 : ℕ) + (1 : ℕ))) :=
+  @ProjectAinos.QuantumFieldTheory.FreeField.abs_one_le_of_futureCausal
+
+example :
+    ∀ {θ : ℂ}, |θ.re| ≤ (1 : ℝ) → ‖cosh θ‖ ≤ (3 : ℝ) :=
+  @ProjectAinos.QuantumFieldTheory.FreeField.norm_cosh_le
+
+example :
+    ∀ {θ : ℂ}, |θ.re| ≤ (1 : ℝ) → ‖sinh θ‖ ≤ (3 : ℝ) :=
+  @ProjectAinos.QuantumFieldTheory.FreeField.norm_sinh_le
+
+example :
+    ∀ (θ : ℂ) (p : Spacetime),
+      (boostForm θ p) (unitVector (0 : Fin (4 : ℕ))) =
+        cosh θ * ↑(p (0 : Fin ((3 : ℕ) + (1 : ℕ)))) +
+          sinh θ * ↑(p (1 : Fin ((3 : ℕ) + (1 : ℕ)))) :=
+  @ProjectAinos.QuantumFieldTheory.FreeField.boostForm_unitVector_zero
+
+example :
+    ∀ (θ : ℂ) (p : Spacetime),
+      (boostForm θ p) (unitVector (1 : Fin (4 : ℕ))) =
+        -(sinh θ * ↑(p (0 : Fin ((3 : ℕ) + (1 : ℕ)))) +
+            cosh θ * ↑(p (1 : Fin ((3 : ℕ) + (1 : ℕ))))) :=
+  @ProjectAinos.QuantumFieldTheory.FreeField.boostForm_unitVector_one
+
+example :
+    ∀ (θ : ℂ) (p : Spacetime),
+      (boostForm θ p) (unitVector (2 : Fin (4 : ℕ))) =
+        -↑(p (2 : Fin ((3 : ℕ) + (1 : ℕ)))) :=
+  @ProjectAinos.QuantumFieldTheory.FreeField.boostForm_unitVector_two
+
+example :
+    ∀ (θ : ℂ) (p : Spacetime),
+      (boostForm θ p) (unitVector (3 : Fin (4 : ℕ))) =
+        -↑(p (3 : Fin ((3 : ℕ) + (1 : ℕ)))) :=
+  @ProjectAinos.QuantumFieldTheory.FreeField.boostForm_unitVector_three
+
+example :
+    ∀ {θ : ℂ},
+      |θ.re| ≤ (1 : ℝ) →
+        ∀ (p : Spacetime),
+          ‖p‖ ^ (2 : ℕ) ≤
+            (18 : ℝ) * ∑ j, ‖(boostForm θ p) (unitVector j)‖ ^ (2 : ℕ) :=
+  @ProjectAinos.QuantumFieldTheory.FreeField.norm_sq_le_sum_boostForm
+
+noncomputable example :
+    Test → ℂ → Spacetime → ℂ :=
+  @ProjectAinos.QuantumFieldTheory.FreeField.boostTransform
+
+example :
+    ∀ (h : Test) (p : Spacetime),
+      boostTransform h (0 : ℂ) p = (FreeField.fourier h) p :=
+  @ProjectAinos.QuantumFieldTheory.FreeField.boostTransform_zero
+
+noncomputable example :
+    ℂ → Spacetime → Test → Prop :=
+  @ProjectAinos.QuantumFieldTheory.FreeField.Damped
+
+example :
+    ∀ {θ : ℂ},
+      (0 : ℝ) ≤ θ.im ∧ θ.im ≤ Real.pi →
+        ∀ {p : Spacetime},
+          |p (1 : Fin ((3 : ℕ) + (1 : ℕ)))| ≤
+              p (0 : Fin ((3 : ℕ) + (1 : ℕ))) →
+            ∀ {h : Test}, tsupport ⇑h ⊆ leftWedge → Damped θ p h :=
+  @ProjectAinos.QuantumFieldTheory.FreeField.damped_of_leftWedge
+
+example :
+    ∀ {θ : ℂ} {p : Spacetime} {h : Test},
+      Damped θ p h → ∀ (v : Spacetime), Damped θ p (∂_{v} h) :=
+  @ProjectAinos.QuantumFieldTheory.FreeField.Damped.lineDeriv
+
+example :
+    ∀ {θ : ℂ} {p x : Spacetime},
+      (0 : ℝ) ≤ ((boostForm θ p) x).im →
+        ‖cexp ((boostForm θ p) x * I)‖ ≤ (1 : ℝ) :=
+  @ProjectAinos.QuantumFieldTheory.FreeField.norm_cexp_boostForm_le
+
+example :
+    ∀ {θ : ℂ} {p : Spacetime} {h : Test},
+      Damped θ p h →
+        ∀ (x : Spacetime), ‖cexp ((boostForm θ p) x * I) * h x‖ ≤ ‖h x‖ :=
+  @ProjectAinos.QuantumFieldTheory.FreeField.norm_boostIntegrand_le
+
+example :
+    ∀ (θ : ℂ) (p : Spacetime) (h : Test),
+      Continuous fun x => cexp ((boostForm θ p) x * I) * h x :=
+  @ProjectAinos.QuantumFieldTheory.FreeField.continuous_boostIntegrand
+
+example :
+    ∀ {θ : ℂ} {p : Spacetime} {h : Test},
+      Damped θ p h →
+        Integrable (fun x => cexp ((boostForm θ p) x * I) * h x) volume :=
+  @ProjectAinos.QuantumFieldTheory.FreeField.integrable_boostIntegrand
+
+example :
+    ∀ {θ : ℂ} {p : Spacetime} {h : Test},
+      Damped θ p h → ‖boostTransform h θ p‖ ≤ ∫ (x : Spacetime), ‖h x‖ :=
+  @ProjectAinos.QuantumFieldTheory.FreeField.norm_boostTransform_le
+
+example :
+    ∀ {θ : ℂ} {p : Spacetime} {h : Test},
+      Damped θ p h →
+        ∀ (v : Spacetime),
+          boostTransform (∂_{v} h) θ p =
+            -(I * (boostForm θ p) v) * boostTransform h θ p :=
+  @ProjectAinos.QuantumFieldTheory.FreeField.boostTransform_lineDeriv
+
+example :
+    ∀ {θ : ℂ} {p : Spacetime} {h : Test},
+      Damped θ p h →
+        ∀ (v : Spacetime),
+          boostTransform (∂_{v} (∂_{v} h)) θ p =
+            -(boostForm θ p) v ^ (2 : ℕ) * boostTransform h θ p :=
+  @ProjectAinos.QuantumFieldTheory.FreeField.boostTransform_lineDeriv_two
+
+example :
+    ∀ {θ : ℂ} {p : Spacetime} {h : Test},
+      Damped θ p h →
+        ∀ (v : Spacetime),
+          ‖(boostForm θ p) v‖ ^ (2 : ℕ) * ‖boostTransform h θ p‖ ≤
+            ∫ (x : Spacetime), ‖(∂_{v} (∂_{v} h)) x‖ :=
+  @ProjectAinos.QuantumFieldTheory.FreeField.norm_sq_mul_boostTransform_le
+
+noncomputable example :
+    Test → ℝ :=
+  @ProjectAinos.QuantumFieldTheory.FreeField.decayConst
+
+example :
+    ∀ {θ : ℂ},
+      |θ.re| ≤ (1 : ℝ) →
+        ∀ {p : Spacetime} {h : Test},
+          Damped θ p h →
+            ((1 : ℝ) + ‖p‖) ^ (2 : ℕ) * ‖boostTransform h θ p‖ ≤
+              decayConst h :=
+  @ProjectAinos.QuantumFieldTheory.FreeField.boostTransform_decay
+
+example :
+    ∀ (h : Test), (0 : ℝ) ≤ decayConst h :=
+  @ProjectAinos.QuantumFieldTheory.FreeField.decayConst_nonneg
+
+noncomputable example :
+    Set ℂ :=
+  @ProjectAinos.QuantumFieldTheory.FreeField.box
+
+noncomputable example :
+    Set ℂ :=
+  @ProjectAinos.QuantumFieldTheory.FreeField.closedBox
+
+example :
+    IsOpen box :=
+  @ProjectAinos.QuantumFieldTheory.FreeField.isOpen_box
+
+example :
+    closure box = closedBox :=
+  @ProjectAinos.QuantumFieldTheory.FreeField.closure_box
+
+example :
+    box ⊆ closedBox :=
+  @ProjectAinos.QuantumFieldTheory.FreeField.box_subset_closedBox
+
+example :
+    IsPreconnected box :=
+  @ProjectAinos.QuantumFieldTheory.FreeField.isPreconnected_box
+
+noncomputable example :
+    ℂ → Spacetime → Spacetime → ℂ :=
+  @ProjectAinos.QuantumFieldTheory.FreeField.boostFormDeriv
+
+example :
+    ∀ (θ : ℂ) (p x : Spacetime),
+      HasDerivAt (fun θ => (boostForm θ p) x) (boostFormDeriv θ p x) θ :=
+  @ProjectAinos.QuantumFieldTheory.FreeField.hasDerivAt_boostForm
+
+example :
+    ∀ (p x : Spacetime), Continuous fun θ => (boostForm θ p) x :=
+  @ProjectAinos.QuantumFieldTheory.FreeField.continuous_boostForm_rapidity
+
+example :
+    ∀ (θ : ℂ) (x : Spacetime), Continuous fun p => (boostForm θ p) x :=
+  @ProjectAinos.QuantumFieldTheory.FreeField.continuous_boostForm_momentum
+
+example :
+    ∀ (θ : ℂ) (p : Spacetime), Continuous fun x => boostFormDeriv θ p x :=
+  @ProjectAinos.QuantumFieldTheory.FreeField.continuous_boostFormDeriv
+
+example :
+    ∀ {θ : ℂ},
+      |θ.re| ≤ (1 : ℝ) →
+        ∀ (p x : Spacetime), ‖boostFormDeriv θ p x‖ ≤ (12 : ℝ) * ‖p‖ * ‖x‖ :=
+  @ProjectAinos.QuantumFieldTheory.FreeField.norm_boostFormDeriv_le
+
+example :
+    ∀ (θ : ℂ) (p x : Spacetime) (h : Test),
+      HasDerivAt (fun θ => cexp ((boostForm θ p) x * I) * h x)
+        (cexp ((boostForm θ p) x * I) * (boostFormDeriv θ p x * I) * h x) θ :=
+  @ProjectAinos.QuantumFieldTheory.FreeField.hasDerivAt_boostIntegrand
+
+example :
+    ∀ {θ : ℂ},
+      θ ∈ closedBox ↔ |θ.re| ≤ (1 : ℝ) ∧ (0 : ℝ) ≤ θ.im ∧ θ.im ≤ Real.pi :=
+  @ProjectAinos.QuantumFieldTheory.FreeField.mem_closedBox_iff
+
+example :
+    ∀ {θ₀ : ℂ},
+      θ₀ ∈ box →
+        ∀ {p : Spacetime},
+          |p (1 : Fin ((3 : ℕ) + (1 : ℕ)))| ≤
+              p (0 : Fin ((3 : ℕ) + (1 : ℕ))) →
+            ∀ {h : Test},
+              tsupport ⇑h ⊆ leftWedge →
+                HasDerivAt (fun θ => boostTransform h θ p)
+                  (∫ (x : Spacetime),
+                    cexp ((boostForm θ₀ p) x * I) *
+                        (boostFormDeriv θ₀ p x * I) *
+                      h x)
+                  θ₀ :=
+  @ProjectAinos.QuantumFieldTheory.FreeField.hasDerivAt_boostTransform
+
+example :
+    ∀ {p : Spacetime},
+      |p (1 : Fin ((3 : ℕ) + (1 : ℕ)))| ≤ p (0 : Fin ((3 : ℕ) + (1 : ℕ))) →
+        ∀ {h : Test},
+          tsupport ⇑h ⊆ leftWedge →
+            DifferentiableOn ℂ (fun θ => boostTransform h θ p) box :=
+  @ProjectAinos.QuantumFieldTheory.FreeField.differentiableOn_boostTransform
+
+example :
+    ∀ {p : Spacetime},
+      |p (1 : Fin ((3 : ℕ) + (1 : ℕ)))| ≤ p (0 : Fin ((3 : ℕ) + (1 : ℕ))) →
+        ∀ {h : Test},
+          tsupport ⇑h ⊆ leftWedge →
+            ContinuousOn (fun θ => boostTransform h θ p) closedBox :=
+  @ProjectAinos.QuantumFieldTheory.FreeField.continuousOn_boostTransform
+
+example :
+    ∀ {L : ↥(LorentzGroup (3 : ℕ))},
+      (∀ (v : ProjectAinos.SmoothGeometry.MinkowskiModel (3 : ℕ)),
+          time (L.val v) = time v) →
+        ∀ (v : Spacetime), FutureCausal (L.val v) ↔ FutureCausal v :=
+  @ProjectAinos.QuantumFieldTheory.FreeField.futureCausal_iff_of_time
+
+noncomputable example :
+    ℝ → Spacetime ≃ₗ[ℝ] Spacetime :=
+  @ProjectAinos.QuantumFieldTheory.FreeField.rapidityLinear
+
+example :
+    ∀ (s : ℝ) (p : Spacetime),
+      (rapidityLinear s) p (0 : Fin ((3 : ℕ) + (1 : ℕ))) =
+        Real.cosh s * p (0 : Fin ((3 : ℕ) + (1 : ℕ))) +
+          Real.sinh s * p (1 : Fin ((3 : ℕ) + (1 : ℕ))) :=
+  @ProjectAinos.QuantumFieldTheory.FreeField.rapidityLinear_zero
+
+example :
+    ∀ (s : ℝ) (p : Spacetime),
+      (rapidityLinear s) p (1 : Fin ((3 : ℕ) + (1 : ℕ))) =
+        Real.sinh s * p (0 : Fin ((3 : ℕ) + (1 : ℕ))) +
+          Real.cosh s * p (1 : Fin ((3 : ℕ) + (1 : ℕ))) :=
+  @ProjectAinos.QuantumFieldTheory.FreeField.rapidityLinear_one
+
+example :
+    ∀ (s : ℝ) (p : Spacetime),
+      (rapidityLinear s) p (2 : Fin ((3 : ℕ) + (1 : ℕ))) =
+        p (2 : Fin ((3 : ℕ) + (1 : ℕ))) :=
+  @ProjectAinos.QuantumFieldTheory.FreeField.rapidityLinear_two
+
+example :
+    ∀ (s : ℝ) (p : Spacetime),
+      (rapidityLinear s) p (3 : Fin ((3 : ℕ) + (1 : ℕ))) =
+        p (3 : Fin ((3 : ℕ) + (1 : ℕ))) :=
+  @ProjectAinos.QuantumFieldTheory.FreeField.rapidityLinear_three
+
+example :
+    ∀ (s : ℝ) (v w : Spacetime),
+      (pair ((rapidityLinear s) v)) ((rapidityLinear s) w) = (pair v) w :=
+  @ProjectAinos.QuantumFieldTheory.FreeField.pair_rapidityLinear
+
+example :
+    ∀ (s : ℝ) (v : Spacetime),
+      (rapidityLinear (-s)) ((rapidityLinear s) v) = v :=
+  @ProjectAinos.QuantumFieldTheory.FreeField.rapidityLinear_neg_apply
+
+example :
+    ∀ (s : ℝ) {v : Spacetime},
+      FutureCausal v → FutureCausal ((rapidityLinear s) v) :=
+  @ProjectAinos.QuantumFieldTheory.FreeField.futureCausal_rapidityLinear
+
+noncomputable example :
+    ℝ → ↥(orthochronousLorentzGroup (3 : ℕ)) :=
+  @ProjectAinos.QuantumFieldTheory.FreeField.rapidityBoost
+
+example :
+    ∀ (s : ℝ) (p : Spacetime), (rapidityBoost s).val.val p = (rapidityLinear s) p :=
+  @ProjectAinos.QuantumFieldTheory.FreeField.rapidityBoost_apply
+
+example :
+    ∀ (θ : ℂ) (s : ℝ) (p x : Spacetime),
+      (boostForm (θ + ↑s) p) x = (boostForm θ ((rapidityBoost s).val.val p)) x :=
+  @ProjectAinos.QuantumFieldTheory.FreeField.boostForm_add_ofReal
+
+noncomputable example :
+    Spacetime ≃ₗ[ℝ] Spacetime :=
+  @ProjectAinos.QuantumFieldTheory.FreeField.halfTurnLinear
+
+example :
+    ∀ (v w : Spacetime),
+      (pair (halfTurnLinear v)) (halfTurnLinear w) = (pair v) w :=
+  @ProjectAinos.QuantumFieldTheory.FreeField.pair_halfTurnLinear
+
+noncomputable example :
+    ↥(orthochronousLorentzGroup (3 : ℕ)) :=
+  @ProjectAinos.QuantumFieldTheory.FreeField.halfTurn
+
+example :
+    ∀ (p : Spacetime),
+      halfTurn.val.val p =
+        ![p (0 : Fin ((3 : ℕ) + (1 : ℕ))), p (1 : Fin ((3 : ℕ) + (1 : ℕ))),
+          -p (2 : Fin ((3 : ℕ) + (1 : ℕ))),
+          -p (3 : Fin ((3 : ℕ) + (1 : ℕ)))] :=
+  @ProjectAinos.QuantumFieldTheory.FreeField.halfTurn_apply
+
+noncomputable example :
+    ↥(LorentzGroup (3 : ℕ)) :=
+  @ProjectAinos.QuantumFieldTheory.FreeField.pointReflection
+
+example :
+    pointReflection⁻¹ = pointReflection :=
+  @ProjectAinos.QuantumFieldTheory.FreeField.pointReflection_inv
+
+example :
+    ∀ (f : Test) (x : Spacetime), ((lorentz pointReflection) f) x = f (-x) :=
+  @ProjectAinos.QuantumFieldTheory.FreeField.lorentz_pointReflection_apply
+
+example :
+    ∀ (f : Test) (p : Spacetime),
+      (FreeField.fourier ((lorentz pointReflection) f)) p =
+        (FreeField.fourier f) (-p) :=
+  @ProjectAinos.QuantumFieldTheory.FreeField.fourier_pointReflection
+
+example :
+    ∀ (p x : Spacetime),
+      (boostForm (↑Real.pi * I) p) x = ↑((pair x) (-halfTurn.val.val p)) :=
+  @ProjectAinos.QuantumFieldTheory.FreeField.boostForm_pi_I
+
+example :
+    ∀ (h : Test) (p : Spacetime),
+      boostTransform h (↑Real.pi * I) p =
+        (FreeField.fourier h) (-halfTurn.val.val p) :=
+  @ProjectAinos.QuantumFieldTheory.FreeField.boostTransform_pi_I
+
+example :
+    ∀ (m : ℝ) [Fact ((0 : ℝ) < m)] (π : Fin (3 : ℕ) → ℝ),
+      |shellPoint m π (1 : Fin ((3 : ℕ) + (1 : ℕ)))| ≤
+        shellPoint m π (0 : Fin ((3 : ℕ) + (1 : ℕ))) :=
+  @ProjectAinos.QuantumFieldTheory.FreeField.abs_shellPoint_le
+
+example :
+    ∀ (m : ℝ) [Fact ((0 : ℝ) < m)],
+      Integrable FreeField.decay (shellMeasure m) :=
+  @ProjectAinos.QuantumFieldTheory.FreeField.integrable_decay
+
+example :
+    ∀ (m : ℝ) [Fact ((0 : ℝ) < m)] {θ : ℂ},
+      θ ∈ closedBox →
+        ∀ {h : Test},
+          tsupport ⇑h ⊆ leftWedge →
+            Continuous fun π => boostTransform h θ (shellPoint m π) :=
+  @ProjectAinos.QuantumFieldTheory.FreeField.continuous_boostTransform_shell
+
+example :
+    ∀ (m : ℝ) [Fact ((0 : ℝ) < m)] {θ : ℂ},
+      θ ∈ closedBox →
+        ∀ {h : Test},
+          tsupport ⇑h ⊆ leftWedge →
+            ∀ (π : Fin (3 : ℕ) → ℝ),
+              ‖boostTransform h θ (shellPoint m π)‖ ≤
+                decayConst h * (((1 : ℝ) + ‖π‖) ^ (2 : ℕ))⁻¹ :=
+  @ProjectAinos.QuantumFieldTheory.FreeField.norm_boostTransform_shell_le
+
+noncomputable example :
+    ℝ → Test → Test → ℂ → (Fin (3 : ℕ) → ℝ) → ℂ :=
+  @ProjectAinos.QuantumFieldTheory.FreeField.wedgeIntegrand
+
+noncomputable example :
+    ℝ → Test → Test → ℂ → ℂ :=
+  @ProjectAinos.QuantumFieldTheory.FreeField.wedgeFunction
+
+example :
+    ∀ {m : ℝ} [Fact ((0 : ℝ) < m)] {f g : Test},
+      tsupport ⇑f ⊆ leftWedge →
+        tsupport ⇑g ⊆ leftWedge →
+          ∀ {θ : ℂ}, θ ∈ closedBox → Continuous (wedgeIntegrand m f g θ) :=
+  @ProjectAinos.QuantumFieldTheory.FreeField.continuous_wedgeIntegrand
+
+example :
+    ∀ {m : ℝ} [Fact ((0 : ℝ) < m)] {f g : Test},
+      tsupport ⇑f ⊆ leftWedge →
+        tsupport ⇑g ⊆ leftWedge →
+          ∀ {θ : ℂ},
+            θ ∈ closedBox →
+              ∀ (π : Fin (3 : ℕ) → ℝ),
+                ‖wedgeIntegrand m f g θ π‖ ≤
+                  decayConst f * decayConst g * FreeField.decay π :=
+  @ProjectAinos.QuantumFieldTheory.FreeField.norm_wedgeIntegrand_le
+
+example :
+    ∀ {m : ℝ} [Fact ((0 : ℝ) < m)] {f g : Test},
+      tsupport ⇑f ⊆ leftWedge →
+        tsupport ⇑g ⊆ leftWedge →
+          ∀ {θ : ℂ},
+            θ ∈ closedBox →
+              Integrable (wedgeIntegrand m f g θ) (shellMeasure m) :=
+  @ProjectAinos.QuantumFieldTheory.FreeField.integrable_wedgeIntegrand
+
+example :
+    ∀ {m : ℝ} [Fact ((0 : ℝ) < m)] {f g : Test},
+      tsupport ⇑f ⊆ leftWedge →
+        tsupport ⇑g ⊆ leftWedge →
+          ContinuousOn (wedgeFunction m f g) closedBox :=
+  @ProjectAinos.QuantumFieldTheory.FreeField.continuousOn_wedgeFunction
+
+example :
+    ∀ {m : ℝ} [Fact ((0 : ℝ) < m)] {f g : Test},
+      tsupport ⇑f ⊆ leftWedge →
+        tsupport ⇑g ⊆ leftWedge →
+          ∀ (π : Fin (3 : ℕ) → ℝ),
+            DifferentiableOn ℂ (fun θ => wedgeIntegrand m f g θ π) box :=
+  @ProjectAinos.QuantumFieldTheory.FreeField.differentiableOn_wedgeIntegrand
+
+example :
+    ∀ {m : ℝ} [Fact ((0 : ℝ) < m)] {f g : Test},
+      tsupport ⇑f ⊆ leftWedge →
+        tsupport ⇑g ⊆ leftWedge →
+          ∀ {θ₀ : ℂ}, θ₀ ∈ box → DifferentiableAt ℂ (wedgeFunction m f g) θ₀ :=
+  @ProjectAinos.QuantumFieldTheory.FreeField.differentiableAt_wedgeFunction
+
+example :
+    ∀ {m : ℝ} [Fact ((0 : ℝ) < m)] {f g : Test},
+      tsupport ⇑f ⊆ leftWedge →
+        tsupport ⇑g ⊆ leftWedge →
+          ∀ {θ : ℂ},
+            θ ∈ closedBox →
+              ∀ (s : ℝ),
+                wedgeFunction m f g (θ + ↑s) = wedgeFunction m f g θ :=
+  @ProjectAinos.QuantumFieldTheory.FreeField.wedgeFunction_add_ofReal
+
+example :
+    ∀ {m : ℝ} [Fact ((0 : ℝ) < m)] {f g : Test},
+      tsupport ⇑f ⊆ leftWedge →
+        tsupport ⇑g ⊆ leftWedge →
+          ∀ {θ₀ : ℂ}, θ₀ ∈ box → deriv (wedgeFunction m f g) θ₀ = (0 : ℂ) :=
+  @ProjectAinos.QuantumFieldTheory.FreeField.deriv_wedgeFunction
+
+example :
+    ∀ {m : ℝ} [Fact ((0 : ℝ) < m)] {f g : Test},
+      tsupport ⇑f ⊆ leftWedge →
+        tsupport ⇑g ⊆ leftWedge →
+          wedgeFunction m f g (0 : ℂ) = wedgeFunction m f g (↑Real.pi * I) :=
+  @ProjectAinos.QuantumFieldTheory.FreeField.wedgeFunction_zero_eq_pi_I
+
+example :
+    ∀ {f : Test},
+      tsupport ⇑f ⊆ rightWedge →
+        tsupport ⇑((lorentz pointReflection) f) ⊆ leftWedge :=
+  @ProjectAinos.QuantumFieldTheory.FreeField.tsupport_pointReflection_subset
+
+example :
+    ∀ (m : ℝ) [Fact ((0 : ℝ) < m)] {f : Test},
+      conjugate f = f →
+        ∀ (g : Test),
+          wedgeFunction m ((lorentz pointReflection) f) g (0 : ℂ) =
+            twoPoint m f g :=
+  @ProjectAinos.QuantumFieldTheory.FreeField.wedgeFunction_zero
+
+example :
+    ∀ (m : ℝ) [Fact ((0 : ℝ) < m)] (f : Test) {g : Test},
+      conjugate g = g →
+        wedgeFunction m ((lorentz pointReflection) f) g (↑Real.pi * I) =
+          twoPoint m g f :=
+  @ProjectAinos.QuantumFieldTheory.FreeField.wedgeFunction_pi_I
+
+example :
+    ∀ (m : ℝ) [Fact ((0 : ℝ) < m)] {f g : Test},
+      conjugate f = f →
+        conjugate g = g →
+          tsupport ⇑f ⊆ rightWedge →
+            tsupport ⇑g ⊆ leftWedge → twoPoint m f g = twoPoint m g f :=
+  @ProjectAinos.QuantumFieldTheory.FreeField.twoPoint_comm_of_wedge
+
+example :
+    ∀ (m : ℝ) [Fact ((0 : ℝ) < m)] {f g : Test},
+      conjugate f = f →
+        conjugate g = g →
+          tsupport ⇑f ⊆ rightWedge →
+            tsupport ⇑g ⊆ leftWedge → FreeField.commutator m f g = (0 : ℂ) :=
+  @ProjectAinos.QuantumFieldTheory.FreeField.commutator_eq_zero_of_wedge
+
+/-! ### 8C: truncation of Schwartz tests -/
+
+noncomputable example :
+    (E : Type u_1) → [NormedAddCommGroup E] → ContDiffBump (0 : E) :=
+  @ProjectAinos.SmoothGeometry.Fourier.SchwartzTruncation.unitBump
+
+example :
+    ∀ (E : Type u_1) [NormedAddCommGroup E],
+      (unitBump E).rIn = (1 : ℝ) :=
+  @ProjectAinos.SmoothGeometry.Fourier.SchwartzTruncation.unitBump_rIn
+
+example :
+    ∀ (E : Type u_1) [NormedAddCommGroup E]
+      [NormedSpace ℝ E] [FiniteDimensional ℝ E] (i : ℕ),
+      ∃ B, ∀ (x : E), ‖iteratedFDeriv ℝ i (↑(unitBump E)) x‖ ≤ B :=
+  @ProjectAinos.SmoothGeometry.Fourier.SchwartzTruncation.exists_bound_iteratedFDeriv_unitBump
+
+noncomputable example :
+    {E : Type u_1} →
+      [NormedAddCommGroup E] →
+        [NormedSpace ℝ E] → [FiniteDimensional ℝ E] → ℕ → E → ℝ :=
+  @ProjectAinos.SmoothGeometry.Fourier.SchwartzTruncation.scaledBump
+
+example :
+    ∀ {E : Type u_1} [NormedAddCommGroup E]
+      [NormedSpace ℝ E] [FiniteDimensional ℝ E] (n : ℕ),
+      scaledBump n =
+        ↑(unitBump E) ∘ ⇑((↑n + (1 : ℝ))⁻¹ • ContinuousLinearMap.id ℝ E) :=
+  @ProjectAinos.SmoothGeometry.Fourier.SchwartzTruncation.scaledBump_eq_comp
+
+example :
+    ∀ {E : Type u_1} [NormedAddCommGroup E]
+      [NormedSpace ℝ E] [FiniteDimensional ℝ E] (n : ℕ),
+      ContDiff ℝ ∞ (scaledBump n : E → ℝ) :=
+  @ProjectAinos.SmoothGeometry.Fourier.SchwartzTruncation.contDiff_scaledBump
+
+example :
+    ∀ {E : Type u_1} [NormedAddCommGroup E]
+      [NormedSpace ℝ E] [FiniteDimensional ℝ E] (n : ℕ),
+      HasCompactSupport (scaledBump n : E → ℝ) :=
+  @ProjectAinos.SmoothGeometry.Fourier.SchwartzTruncation.hasCompactSupport_scaledBump
+
+example :
+    ∀ {E : Type u_1} [NormedAddCommGroup E]
+      [NormedSpace ℝ E] [FiniteDimensional ℝ E] (n : ℕ)
+      {x : E}, ‖x‖ ≤ ↑n + (1 : ℝ) → scaledBump n x = (1 : ℝ) :=
+  @ProjectAinos.SmoothGeometry.Fourier.SchwartzTruncation.scaledBump_eq_one
+
+example :
+    ∀ {E : Type u_1} [NormedAddCommGroup E]
+      [NormedSpace ℝ E] [FiniteDimensional ℝ E] (n i : ℕ)
+      {B : ℝ},
+      (∀ (y : E), ‖iteratedFDeriv ℝ i (↑(unitBump E)) y‖ ≤ B) →
+        ∀ (x : E), ‖iteratedFDeriv ℝ i (scaledBump n) x‖ ≤ B :=
+  @ProjectAinos.SmoothGeometry.Fourier.SchwartzTruncation.norm_iteratedFDeriv_scaledBump_le
+
+noncomputable example :
+    {E : Type u_1} →
+      {F : Type u_2} →
+        [NormedAddCommGroup E] →
+          [NormedSpace ℝ E] →
+            [FiniteDimensional ℝ E] →
+              [NormedAddCommGroup F] →
+                [NormedSpace ℝ F] → ℕ → 𝓢(E, F) → 𝓢(E, F) :=
+  @ProjectAinos.SmoothGeometry.Fourier.SchwartzTruncation.truncate
+
+example :
+    ∀ {E : Type u_1} {F : Type u_2} [NormedAddCommGroup E]
+      [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+      [NormedAddCommGroup F] [NormedSpace ℝ F] (n : ℕ)
+      (f : 𝓢(E, F)) (x : E), (truncate n f) x = scaledBump n x • f x :=
+  @ProjectAinos.SmoothGeometry.Fourier.SchwartzTruncation.truncate_apply
+
+example :
+    ∀ {E : Type u_1} {F : Type u_2} [NormedAddCommGroup E]
+      [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+      [NormedAddCommGroup F] [NormedSpace ℝ F] (n : ℕ)
+      (f : 𝓢(E, F)), HasCompactSupport ⇑(truncate n f) :=
+  @ProjectAinos.SmoothGeometry.Fourier.SchwartzTruncation.hasCompactSupport_truncate
+
+example :
+    ∀ {E : Type u_1} {F : Type u_2} [NormedAddCommGroup E]
+      [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+      [NormedAddCommGroup F] [NormedSpace ℝ F] (n : ℕ)
+      (f : 𝓢(E, F)), tsupport ⇑(truncate n f) ⊆ tsupport ⇑f :=
+  @ProjectAinos.SmoothGeometry.Fourier.SchwartzTruncation.tsupport_truncate_subset
+
+example :
+    ∀ {E : Type u_1} {F : Type u_2} [NormedAddCommGroup E]
+      [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+      [NormedAddCommGroup F] [NormedSpace ℝ F] (n : ℕ)
+      (f : 𝓢(E, F)) {x : E},
+      ‖x‖ < ↑n + (1 : ℝ) → ⇑(truncate n f - f) =ᶠ[nhds x] (0 : E → F) :=
+  @ProjectAinos.SmoothGeometry.Fourier.SchwartzTruncation.truncate_sub_eventuallyEq
+
+example :
+    ∀ {E : Type u_1} {F : Type u_2} [NormedAddCommGroup E]
+      [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+      [NormedAddCommGroup F] [NormedSpace ℝ F] (k l : ℕ)
+      (f : 𝓢(E, F)),
+      ∃ C,
+        ∀ (n : ℕ),
+          (SchwartzMap.seminorm ℝ k l) (truncate n f - f) ≤
+            C / (↑n + (1 : ℝ)) :=
+  @ProjectAinos.SmoothGeometry.Fourier.SchwartzTruncation.seminorm_truncate_sub_le
+
+example :
+    ∀ {E : Type u_1} {F : Type u_2} [NormedAddCommGroup E]
+      [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+      [NormedAddCommGroup F] [NormedSpace ℝ F]
+      (f : 𝓢(E, F)),
+      Filter.Tendsto (fun n => truncate n f) Filter.atTop (nhds f) :=
+  @ProjectAinos.SmoothGeometry.Fourier.SchwartzTruncation.tendsto_truncate
+
+/-! ### 8C: locality at spacelike separation -/
+
+noncomputable example :
+    (Space (3 : ℕ) ≃ₗᵢ[ℝ] Space (3 : ℕ)) → Spacetime ≃ₗ[ℝ] Spacetime :=
+  @ProjectAinos.QuantumFieldTheory.FreeField.spatialLinear
+
+example :
+    ∀ (Q : Space (3 : ℕ) ≃ₗᵢ[ℝ] Space (3 : ℕ)) (x : Spacetime),
+      time ((spatialLinear Q) x) = time x :=
+  @ProjectAinos.QuantumFieldTheory.FreeField.time_spatialLinear
+
+example :
+    ∀ (Q : Space (3 : ℕ) ≃ₗᵢ[ℝ] Space (3 : ℕ)) (x : Spacetime),
+      space ((spatialLinear Q) x) = Q (space x) :=
+  @ProjectAinos.QuantumFieldTheory.FreeField.space_spatialLinear
+
+example :
+    ∀ (Q : Space (3 : ℕ) ≃ₗᵢ[ℝ] Space (3 : ℕ)) (v w : Spacetime),
+      (pair ((spatialLinear Q) v)) ((spatialLinear Q) w) = (pair v) w :=
+  @ProjectAinos.QuantumFieldTheory.FreeField.pair_spatialLinear
+
+noncomputable example :
+    (Space (3 : ℕ) ≃ₗᵢ[ℝ] Space (3 : ℕ)) →
+      ↥(orthochronousLorentzGroup (3 : ℕ)) :=
+  @ProjectAinos.QuantumFieldTheory.FreeField.spatial
+
+noncomputable example :
+    Space (3 : ℕ) :=
+  @ProjectAinos.QuantumFieldTheory.FreeField.firstAxis
+
+noncomputable example :
+    Space (3 : ℕ) → Space (3 : ℕ) ≃ₗᵢ[ℝ] Space (3 : ℕ) :=
+  @ProjectAinos.QuantumFieldTheory.FreeField.alignment
+
+example :
+    ∀ (u : Space (3 : ℕ)), (alignment u) u = ‖u‖ • firstAxis :=
+  @ProjectAinos.QuantumFieldTheory.FreeField.alignment_self
+
+example :
+    ∀ (Q : Space (3 : ℕ) ≃ₗᵢ[ℝ] Space (3 : ℕ)) (x : Spacetime),
+      (spatial Q).val.val x (0 : Fin ((3 : ℕ) + (1 : ℕ))) =
+        x (0 : Fin ((3 : ℕ) + (1 : ℕ))) :=
+  @ProjectAinos.QuantumFieldTheory.FreeField.spatial_apply_zero
+
+example :
+    ∀ (Q : Space (3 : ℕ) ≃ₗᵢ[ℝ] Space (3 : ℕ)) (x : Spacetime),
+      (spatial Q).val.val x (1 : Fin ((3 : ℕ) + (1 : ℕ))) =
+        (Q (space x)).ofLp (0 : Fin (3 : ℕ)) :=
+  @ProjectAinos.QuantumFieldTheory.FreeField.spatial_apply_one
+
+noncomputable example :
+    ℝ → ℝ :=
+  @ProjectAinos.QuantumFieldTheory.FreeField.nearRadius
+
+example :
+    ∀ {ε : ℝ}, (0 : ℝ) < ε → (0 : ℝ) < nearRadius ε :=
+  @ProjectAinos.QuantumFieldTheory.FreeField.nearRadius_pos
+
+example :
+    ∀ (v w : Spacetime) (t : ℝ),
+      (spatial (alignment (space v))).val.val (t • v + w)
+          (0 : Fin ((3 : ℕ) + (1 : ℕ))) =
+        t * v (0 : Fin ((3 : ℕ) + (1 : ℕ))) +
+          w (0 : Fin ((3 : ℕ) + (1 : ℕ))) :=
+  @ProjectAinos.QuantumFieldTheory.FreeField.aligned_zero
+
+example :
+    ∀ (v w : Spacetime) (t : ℝ),
+      |(spatial (alignment (space v))).val.val (t • v + w)
+              (1 : Fin ((3 : ℕ) + (1 : ℕ))) -
+            t * ‖space v‖| ≤
+        ‖(space : Spacetime →L[ℝ] Space (3 : ℕ))‖ * ‖w‖ :=
+  @ProjectAinos.QuantumFieldTheory.FreeField.abs_aligned_one_sub_le
+
+example :
+    ∀ {v : Spacetime} {ε : ℝ} {w : Spacetime},
+      ‖w‖ ≤ nearRadius ε →
+        ∀ (t : ℝ),
+          |(spatial (alignment (space v))).val.val (t • v + w)
+                  (0 : Fin ((3 : ℕ) + (1 : ℕ)))| +
+              |(spatial (alignment (space v))).val.val (t • v + w)
+                    (1 : Fin ((3 : ℕ) + (1 : ℕ))) -
+                  t * ‖space v‖| ≤
+            |t| * |v (0 : Fin ((3 : ℕ) + (1 : ℕ)))| + ε / (4 : ℝ) :=
+  @ProjectAinos.QuantumFieldTheory.FreeField.aligned_bound
+
+example :
+    ∀ {v : Spacetime} {ε : ℝ},
+      (0 : ℝ) < ε →
+        ε ≤ ‖space v‖ - |time v| →
+          ∀ {w : Spacetime},
+            ‖w‖ ≤ nearRadius ε →
+              (spatial (alignment (space v))).val.val ((1 / 2 : ℝ) • v + w) ∈
+                rightWedge :=
+  @ProjectAinos.QuantumFieldTheory.FreeField.aligned_mem_rightWedge
+
+example :
+    ∀ {v : Spacetime} {ε : ℝ},
+      (0 : ℝ) < ε →
+        ε ≤ ‖space v‖ - |time v| →
+          ∀ {w : Spacetime},
+            ‖w‖ ≤ nearRadius ε →
+              (spatial (alignment (space v))).val.val (-(1 / 2 : ℝ) • v + w) ∈
+                leftWedge :=
+  @ProjectAinos.QuantumFieldTheory.FreeField.aligned_mem_leftWedge
+
+example :
+    ∀ (m : ℝ) [Fact ((0 : ℝ) < m)] {x y : Spacetime} {ε : ℝ},
+      (0 : ℝ) < ε →
+        ε ≤ ‖space (x - y)‖ - |time (x - y)| →
+          ∀ {f g : Test},
+            conjugate f = f →
+              conjugate g = g →
+                tsupport ⇑f ⊆ Metric.ball x (nearRadius ε) →
+                  tsupport ⇑g ⊆ Metric.ball y (nearRadius ε) →
+                    twoPoint m f g = twoPoint m g f :=
+  @ProjectAinos.QuantumFieldTheory.FreeField.twoPoint_comm_of_near
+
+example :
+    ∀ {K L : Set Spacetime},
+      IsCompact K →
+        IsCompact L →
+          (∀ x ∈ K, ∀ y ∈ L, Spacelike (x - y)) →
+            ∃ ε,
+              (0 : ℝ) < ε ∧
+                ∀ x ∈ K, ∀ y ∈ L, ε ≤ ‖space (x - y)‖ - |time (x - y)| :=
+  @ProjectAinos.QuantumFieldTheory.FreeField.exists_separation
+
+noncomputable example :
+    (φ : Spacetime → ℝ) →
+      ContDiff ℝ ∞ φ → {f : Test} → HasCompactSupport ⇑f → Test :=
+  @ProjectAinos.QuantumFieldTheory.FreeField.cutoff
+
+example :
+    ∀ (φ : Spacetime → ℝ) (hφ : ContDiff ℝ ∞ φ) {f : Test}
+      (hf : HasCompactSupport ⇑f) (z : Spacetime),
+      (cutoff φ hφ hf) z = ↑(φ z) * f z :=
+  @ProjectAinos.QuantumFieldTheory.FreeField.cutoff_apply
+
+example :
+    ∀ (φ : Spacetime → ℝ) (hφ : ContDiff ℝ ∞ φ) {f : Test}
+      (hf : HasCompactSupport ⇑f),
+      conjugate f = f → conjugate (cutoff φ hφ hf) = cutoff φ hφ hf :=
+  @ProjectAinos.QuantumFieldTheory.FreeField.conjugate_cutoff
+
+example :
+    ∀ (φ : Spacetime → ℝ) (hφ : ContDiff ℝ ∞ φ) {f : Test}
+      (hf : HasCompactSupport ⇑f), tsupport ⇑(cutoff φ hφ hf) ⊆ tsupport φ :=
+  @ProjectAinos.QuantumFieldTheory.FreeField.tsupport_cutoff_subset
+
+example :
+    ∀ {f : Test},
+      HasCompactSupport ⇑f →
+        ∀ {δ : ℝ},
+          (0 : ℝ) < δ →
+            ∃ (ι : Type) (_ : Fintype ι) (c : ι → Spacetime) (F : ι → Test),
+              (∀ (i : ι), c i ∈ tsupport ⇑f) ∧
+                (∀ (i : ι), tsupport ⇑(F i) ⊆ Metric.ball (c i) δ) ∧
+                  (conjugate f = f → ∀ (i : ι), conjugate (F i) = F i) ∧
+                    f = ∑ i, F i :=
+  @ProjectAinos.QuantumFieldTheory.FreeField.exists_cutoffs
+
+example :
+    ∀ (m : ℝ) [Fact ((0 : ℝ) < m)] {ι κ : Type} [Fintype ι]
+      [Fintype κ] (F : ι → Test) (G : κ → Test),
+      twoPoint m (∑ i, F i) (∑ j, G j) = ∑ i, ∑ j, twoPoint m (F i) (G j) :=
+  @ProjectAinos.QuantumFieldTheory.FreeField.twoPoint_sum_sum
+
+example :
+    ∀ (m : ℝ) [Fact ((0 : ℝ) < m)] {f g : Test},
+      conjugate f = f →
+        conjugate g = g →
+          HasCompactSupport ⇑f →
+            HasCompactSupport ⇑g →
+              SpacelikeSeparated f g → twoPoint m f g = twoPoint m g f :=
+  @ProjectAinos.QuantumFieldTheory.FreeField.twoPoint_comm_of_spacelikeSeparated_of_compact
+
+example :
+    ∀ (n : ℕ) {f : Test},
+      conjugate f = f → conjugate (truncate n f) = truncate n f :=
+  @ProjectAinos.QuantumFieldTheory.FreeField.conjugate_truncate
+
+example :
+    ∀ (m : ℝ) [Fact ((0 : ℝ) < m)] {f g : Test},
+      conjugate f = f →
+        conjugate g = g →
+          SpacelikeSeparated f g → twoPoint m f g = twoPoint m g f :=
+  @ProjectAinos.QuantumFieldTheory.FreeField.twoPoint_comm_of_spacelikeSeparated
+
+example :
+    ∀ (m : ℝ) [Fact ((0 : ℝ) < m)] {f g : Test},
+      conjugate f = f →
+        conjugate g = g →
+          SpacelikeSeparated f g → FreeField.commutator m f g = (0 : ℂ) :=
+  @ProjectAinos.QuantumFieldTheory.FreeField.commutator_eq_zero_of_spacelikeSeparated
+
 /-! ### 8D: the one-particle space -/
 
 example :
@@ -858,6 +1772,9 @@ end Lattice
 #print axioms twoPoint_kleinGordon_right
 #print axioms commutator_translate_lorentz
 #print axioms commutator_evenBump_spacePoint
+#print axioms commutator_eq_zero_of_wedge
+#print axioms tendsto_truncate
+#print axioms commutator_eq_zero_of_spacelikeSeparated
 #print axioms nnKernel_twoPoint
 #print axioms exists_lorentz_unitary
 #print axioms Lattice.latticeOperator_reflection_positive
@@ -871,7 +1788,8 @@ run_cmd do
     let user := privateToUserName name
     if (`ProjectAinos.QuantumFieldTheory.FreeField).isPrefixOf user ||
         (`ProjectAinos.QuantumFieldTheory.Gram).isPrefixOf user ||
-        (`ProjectAinos.QuantumFieldTheory.Lattice).isPrefixOf user then
+        (`ProjectAinos.QuantumFieldTheory.Lattice).isPrefixOf user ||
+        (`ProjectAinos.SmoothGeometry.Fourier.SchwartzTruncation).isPrefixOf user then
       count := count + 1
       for axiomName in (← collectAxioms name) do
         unless allowed.contains axiomName do

@@ -5,8 +5,8 @@ Topic 8 follows the provisional plan of
 free massive scalar field, the calibration example of the Wightman and Osterwalder–Schrader
 programs. Version 0.1 proves the two-point package of that field: the two-point function as an
 inner product in `L²` of the mass shell, its positivity, covariance, spectral condition and
-Klein–Gordon equation, the one-particle Hilbert space it determines, and the part of locality
-that follows from a reflection symmetry. It also proves the reflection positivity of the Gaussian
+Klein–Gordon equation, the one-particle Hilbert space it determines, and locality at spacelike
+separation. It also proves the reflection positivity of the Gaussian
 covariance `(m² − Δ)⁻¹` on a periodic lattice, the entrance to Gate B of the plan. The library is
 `ProjectAinos/QuantumFieldTheory/FreeField/` and `ProjectAinos/QuantumFieldTheory/Lattice/`, on
 the Minkowski spacetime and the shell measure of Topic 3 and the positive kernels of the imported
@@ -28,13 +28,13 @@ scalar field in 8.1 of the plan, and row 8E is the first step of Gate B.
 |:---|:---|:---|:---|
 | 8A | The two-point function `W(f, g) = ⟨T f, T g⟩` of the free scalar field: continuity, sesquilinearity, Hermiticity and positivity | proved | `fourier`, `fourier_apply`, `shellRestrict`, `oneParticle`, `oneParticle_apply`, `twoPoint`, `twoPoint_eq_integral`, `continuous_twoPoint`, `twoPoint_add_left`, `twoPoint_add_right`, `twoPoint_smul_left`, `twoPoint_smul_right`, `star_twoPoint`, `twoPoint_self`, `twoPoint_self_nonneg`. Scope: complex Schwartz tests on time-first Minkowski spacetime, a mass `m > 0`, the measure `dπ/E` on the future shell; `W` is conjugate-linear in `f` |
 | 8B | Translation and orthochronous Lorentz covariance, the spectral condition and the Klein–Gordon equation | proved | `translate`, `fourier_translate`, `twoPoint_translate`, `lorentz`, `fourier_lorentz`, `measurePreserving_lorentz`, `twoPoint_lorentz`, `shellPoint_mem`, `oneParticle_eq_zero`, `twoPoint_eq_zero_of_futureCausal`, `twoPoint_eq_zero_of_futureCausal_left`, `kleinGordon`, `fourier_kleinGordon`, `oneParticle_kleinGordon`, `twoPoint_kleinGordon_right`, `twoPoint_kleinGordon_left`. Scope: every translation and every element of the orthochronous Lorentz group, parity included; the spectral condition for tests whose Fourier transform vanishes on the closed forward cone |
-| 8C | Locality: `W(f, g) = W(g, f)` for real tests with spacelike separated supports | informal | Proved: `commutator`, `commutator_eq`, `commutator_translate`, `commutator_lorentz`, `fourier_neg`, `twoPoint_timeReversal`, `commutator_timeReversal`, `commutator_eq_zero_of_timeReversal`, `commutator_translate_lorentz`, `evenBump_spacePoint_spacelikeSeparated`, `commutator_evenBump_spacePoint`. The commutator of real tests is odd under time reversal, so it vanishes for real tests that are invariant under a common time reflection, in any frame and about any point, and an even pair of bumps at spacelike separation is an instance. Not proved: the commutator of real tests without a common reflection symmetry. It vanishes because the Pauli–Jordan distribution is supported in the closed light cone, and that needs the Paley–Wiener–Schwartz theorem or the finite propagation speed of the Klein–Gordon equation, neither of which is in Mathlib (QFT04) |
+| 8C | Locality: `W(f, g) = W(g, f)` for real tests with spacelike separated supports | proved | `commutator`, `commutator_eq`, `commutator_translate`, `commutator_lorentz`, `fourier_neg`, `twoPoint_timeReversal`, `commutator_timeReversal`, `commutator_eq_zero_of_timeReversal`, `commutator_translate_lorentz`, `evenBump_spacePoint_spacelikeSeparated`, `commutator_evenBump_spacePoint`, `boostForm`, `boostForm_im_nonneg`, `boostTransform`, `boostTransform_decay`, `differentiableOn_boostTransform`, `wedgeFunction`, `differentiableAt_wedgeFunction`, `wedgeFunction_add_ofReal`, `wedgeFunction_zero_eq_pi_I`, `wedgeFunction_zero`, `wedgeFunction_pi_I`, `twoPoint_comm_of_wedge`, `twoPoint_comm_of_near`, `twoPoint_comm_of_spacelikeSeparated_of_compact`, `SchwartzTruncation.tendsto_truncate`, `twoPoint_comm_of_spacelikeSeparated`, `commutator_eq_zero_of_spacelikeSeparated`. Scope: every pair of real Schwartz tests whose closed supports are spacelike separated (`SpacelikeSeparated`), compact or not, and every mass `m > 0`. The proof continues `W` analytically in a complex boost (QFT08); the Pauli–Jordan distribution and its support are not formalized |
 | 8D | The one-particle Hilbert space from the positivity of the two-point kernel | proved | `nnKernel_twoPoint`, `Gram.exists_isometry`, `Gram.exists_equiv`, `Gram.reindex`, `Gram.exists_unitary`, `oneParticleSpace`, `oneParticleVector`, `dense_range_oneParticleVector`, `oneParticleGram`, `exists_equiv_oneParticleGram`, `oneParticleVector_kleinGordon`, `exists_translation_unitary`, `exists_lorentz_unitary`. Scope: every realisation of `W` as a `YM.Kernel.Gram` is unitarily equivalent to the closure of the range of `T` in `L²(dπ/E)`; each translation and orthochronous Lorentz transformation is a unitary operator on it. The group law and strong continuity of these operators are not stated |
 | 8E | Reflection positivity of the lattice Gaussian covariance `(m² − Δ)⁻¹` | proved | `Lattice.reflection_positive`, `Lattice.cycleLaplacian`, `Lattice.dotProduct_cycleLaplacian`, `Lattice.latticeOperator`, `Lattice.isUnit_latticeOperator`, `Lattice.timeReflection`, `Lattice.latticeOperator_reflection_positive`, `Lattice.torus_reflection_positive`. Scope: the covariance of `m² − Δ_time + K` on `ZMod (2N) × S` with `m ≠ 0` and a symmetric spatial coupling `K` with a nonnegative form, the reflection `t ↦ −t` through the sites `0` and `N`, and functions supported in `0 < t < N`; the general lemma holds for any symmetric invertible `A` with a nonnegative form and no coupling across the plane. The positivity is that of the covariance, not yet of the Gaussian measure on all functionals |
 
-Count: 4 proved, 0 proved modulo interface, 1 informal.
+Count: 5 proved, 0 proved modulo interface, 0 informal.
 
-Closed with a stated remainder: 8C.
+Closed with a stated remainder: none.
 
 The `n`-point Wick hierarchy, Fock space, the Wightman and Osterwalder–Schrader reconstruction
 theorems and the reflection positivity of the Gaussian measure are later milestones.
@@ -92,7 +92,7 @@ The factor vanishes on the shell, so `T((□ + m²) g) = 0` (`oneParticle_kleinG
 `W(f, (□ + m²) g) = W((□ + m²) f, g) = 0` (`twoPoint_kleinGordon_right`,
 `twoPoint_kleinGordon_left`).
 
-## 8C. Locality and reflections
+## 8C. Locality
 
 The commutator is `C(f, g) = W(f, g) − W(g, f) = 2i Im W(f, g)` (`commutator`,
 `commutator_eq`); it is the vacuum expectation of `[φ(f), φ(g)]` for real tests. By 8B it is
@@ -115,12 +115,48 @@ even part `(f + f∘Θ)/2` of a bump at time zero is supported in the same ball
 spacelike separated (`evenBump_spacePoint_spacelikeSeparated`), equal one at their centres
 (`evenPart_bump_self`), and commute (`commutator_evenBump_spacePoint`).
 
-The general statement is not proved. Two spacelike separated tests need not be invariant under a
-common time reflection, and their commutator vanishes because the Pauli–Jordan distribution
-`C(x) = ∫ (e^{−ip·x} − e^{ip·x}) dπ/E` is supported in the closed light cone. The proof of that
-support needs the Paley–Wiener–Schwartz theorem for the Fourier transforms of distributions, or
-the finite propagation speed of the Klein–Gordon equation by energy estimates. Mathlib has
-neither, so the row is closed with this remainder (QFT04).
+Two spacelike separated tests need not be invariant under a common time reflection. Their
+commutator vanishes in general, and the library proves it by continuing `W` analytically in a
+complex boost, as in the theorem of Bisognano and Wichmann (QFT08). The textbook route through
+the support of the Pauli–Jordan distribution, which needs the Paley–Wiener–Schwartz theorem, is
+not used.
+
+**Opposite wedges.** For a complex rapidity `θ` the boosted pairing `x·Λ(θ)p` along the first
+space axis (`boostForm`) has a nonnegative imaginary part when `x` lies in the left wedge
+`|x₀| ≤ −x₁`, `p` in the closed future cone and `0 ≤ Im θ ≤ π` (`boostForm_im_nonneg`). The
+transform `f̂_θ(p) = ∫ e^{i x·Λ(θ)p} f(x) d⁴x` (`boostTransform`) of a test supported in the left
+wedge is then bounded, and two integrations by parts give
+`(1 + ‖p‖)² |f̂_θ(p)| ≤ decayConst f` for `|Re θ| ≤ 1` (`boostTransform_decay`). The transform is
+holomorphic in `θ` on the box `(−1, 1) × i(0, π)` and continuous on its closure
+(`differentiableOn_boostTransform`, `continuousOn_boostTransform`). The wedge function
+`G(θ) = ∫ f̂_θ ĝ_θ dπ/E` (`wedgeFunction`) of two tests in the left wedge is holomorphic on the
+box (`differentiableAt_wedgeFunction`; Cauchy estimates give the dominating bound of the
+derivative) and invariant under real shifts of `θ`, which are real boosts of the shell
+(`wedgeFunction_add_ofReal`). Its derivative vanishes on the connected box, so `G(0) = G(iπ)`
+(`wedgeFunction_zero_eq_pi_I`). If `f` lies in the right wedge, its point reflection lies in the
+left wedge, and `G(0)` is `W(f, g)` (`wedgeFunction_zero`). The boost by `iπ` followed by the
+half-turn about the first axis is `p ↦ −p`, so `G(iπ)` is `W(g, f)` for real `g`
+(`wedgeFunction_pi_I`). Real tests in opposite wedges therefore commute
+(`twoPoint_comm_of_wedge`, `commutator_eq_zero_of_wedge`).
+
+**Small tests.** If `f` and `g` are supported in balls of radius `nearRadius ε` about points `x`
+and `y` with `‖x⃗ − y⃗‖ − |x₀ − y₀| ≥ ε`, the translation to the midpoint followed by a rotation of
+`x⃗ − y⃗` onto the first axis (`alignment`, a Householder reflection, acting as `spatial`) puts them
+in opposite wedges (`aligned_mem_rightWedge`, `aligned_mem_leftWedge`). Covariance under 8B gives
+`W(f, g) = W(g, f)` (`twoPoint_comm_of_near`).
+
+**Compact supports.** Compact spacelike separated supports are separated by a uniform `ε`
+(`exists_separation`). A smooth partition of unity splits each test into finitely many real
+pieces supported in balls of radius `nearRadius ε` about points of its support
+(`exists_cutoffs`), and the sesquilinearity of `W` reduces the statement to pairs of pieces
+(`twoPoint_comm_of_spacelikeSeparated_of_compact`).
+
+**All Schwartz tests.** The truncations `χ(x/(n + 1)) f(x)` of a Schwartz test, with a bump `χ`
+equal to `1` on the unit ball, have compact supports inside the support of `f` and converge to
+`f` in the Schwartz topology: every seminorm of the difference is `O(1/(n + 1))`
+(`SchwartzTruncation.tendsto_truncate`, in the shared `SmoothGeometry.Fourier`). They stay real
+(`conjugate_truncate`) and spacelike separated, and `W` is continuous, so locality passes to the
+limit (`twoPoint_comm_of_spacelikeSeparated`, `commutator_eq_zero_of_spacelikeSeparated`).
 
 ## 8D. The one-particle space
 
@@ -176,6 +212,9 @@ lemma therefore gives the reflection positivity of the lattice covariance
 | `QuantumFieldTheory.FreeField.TwoPoint` | 8A | `QuantumFieldTheory.SmearedField`, `SpecialRelativity.ShellMeasure` |
 | `QuantumFieldTheory.FreeField.Covariance` | 8B | `TwoPoint`, `SmoothGeometry.Minkowski.Matrix` |
 | `QuantumFieldTheory.FreeField.Locality` | 8C | `Covariance`, `QuantumFieldTheory.LocalityExamples`, `SmoothGeometry.Minkowski.Reflection` |
+| `QuantumFieldTheory.FreeField.Wedge` | 8C | `Locality` |
+| `SmoothGeometry.Fourier.SchwartzTruncation` | 8C | none (Mathlib only) |
+| `QuantumFieldTheory.FreeField.SpacelikeLocality` | 8C | `Wedge`, `SmoothGeometry.Fourier.SchwartzTruncation` |
 | `QuantumFieldTheory.FreeField.OneParticle` | 8D | `Covariance`, `External.YM.Hilbert.Kolmogorov` |
 | `QuantumFieldTheory.Lattice.ReflectionPositivity` | 8E | none (Mathlib only) |
 
@@ -189,8 +228,8 @@ The plan's later parts are not started:
 
 - **8.1, the rest of Gate A:** the Wightman `n`-point hierarchy of the free field with Wick's
   theorem, Fock space and the field operators on it, the group law and continuity of the unitary
-  representation of the covering group, vacuum uniqueness, full locality, and the Wightman
-  reconstruction theorem.
+  representation of the covering group, vacuum uniqueness, the locality of the field operators
+  themselves, and the Wightman reconstruction theorem.
 - **Gate B, the rest:** reflection positivity of the lattice Gaussian measure on all functionals,
   the Osterwalder–Schrader Hilbert space with its transfer matrix, the continuum Schwinger
   functions of the free field, and the comparison with Gate A.

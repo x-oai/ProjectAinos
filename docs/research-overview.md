@@ -290,7 +290,19 @@ phase-flip counterexample, and the circuit of the quantum Fourier transform with
 Bernstein–Vazirani algorithm.
 [Guide and v0.1 ledger](quantum-information.md#ledger) · [Formalization notes](quantum-information-notes.md)
 
-The research plan continues with [Topics 8 and 9](../README.md#8-quantum-field-theory-weinberg-20).
+## Quantum statistical mechanics
+
+Topic 9 follows the provisional plan after Tasaki's equilibrium typicality program. [Research plan (issue #201)](https://github.com/x-oai/ProjectAinos/issues/201)
+
+The initial targets of the plan are proved for finite systems: the microcanonical and Gibbs
+states as stationary density matrices, the mean projector and the typicality bound of a uniform
+unit vector of an energy shell, the hypergeometric law of the block count of noninteracting
+two-level sites with its finite-size concentration, the infinite-time average as the dephased
+state with a degeneracy test and a stationary nonequilibrium state, and the convergence of the
+block marginals to a product Gibbs state.
+[Guide and v0.1 ledger](quantum-statistical-mechanics.md#ledger) · [Formalization notes](quantum-statistical-mechanics-notes.md)
+
+The research plan continues with [Topic 8](../README.md#8-quantum-field-theory-weinberg-20).
 
 ## Shared smooth algebra and geometry
 

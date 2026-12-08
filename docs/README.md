@@ -38,6 +38,8 @@
 - [Quantum mechanics formalization notes](quantum-mechanics-notes.md)
 - [Quantum information: guide, proof map and v0.1 ledger](quantum-information.md)
 - [Quantum information formalization notes](quantum-information-notes.md)
+- [Quantum statistical mechanics: guide, proof map and v0.1 ledger](quantum-statistical-mechanics.md)
+- [Quantum statistical mechanics formalization notes](quantum-statistical-mechanics-notes.md)
 - [Quantum mechanics: qubit comparison prototype](quantum-mechanics-prototype.md)
 - [Quantum field theory: scalar smeared-field prototype](quantum-field-theory-prototype.md)
 - [Building the HTML handbook and Lean API reference](build.md)

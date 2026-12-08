@@ -68,6 +68,10 @@ website:
         contents:
           - quantum-information.qmd
           - quantum-information-notes.qmd
+      - section: Quantum statistical mechanics
+        contents:
+          - quantum-statistical-mechanics.qmd
+          - quantum-statistical-mechanics-notes.qmd
       - section: Quantum prototypes
         contents:
           - quantum-mechanics-prototype.qmd

@@ -79,7 +79,18 @@ limits, and Osterwalder–Schrader reconstruction. [Provisional plan (#46)](http
 This topic combines the ensemble questions of Topic 6 with the quantum dynamics of
 Topic 7. It starts with finite energy shells and studies equilibrium typicality
 and the dynamical conditions for thermalization. Local equivalence of ensembles
-and thermodynamic limits connect these questions to Topic 1. [Provisional plan (#201)](https://github.com/x-oai/ProjectAinos/issues/201)
+and thermodynamic limits connect these questions to Topic 1. For v0.1 the Lean library proves
+the initial targets of the plan for finite systems. The microcanonical and Gibbs states are
+stationary density matrices. A uniformly distributed unit vector of an energy shell has the
+mean projector `P_I/D`, and an observable with small microcanonical mean is small on most such
+vectors. For noninteracting two-level sites the excitation count of a block has the
+hypergeometric law, with a finite-size concentration bound that is uniform in the environment.
+The infinite-time average of a state is its dephasing in the energy eigenspaces, which keeps the
+coherences of a degenerate level, and a stationary configuration stays out of equilibrium. The
+block marginals converge to a product Gibbs state when the excitation density tends to
+`ν ∈ (0, 1)`, with an inverse temperature that is negative for `ν > 1/2`.
+[Guide and v0.1 ledger](docs/quantum-statistical-mechanics.md#ledger) ·
+[Provisional plan (#201)](https://github.com/x-oai/ProjectAinos/issues/201)
 
 ### 10. Quantum information (Nielsen-Chuang 2.0)
 

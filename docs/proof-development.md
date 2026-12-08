@@ -1461,6 +1461,28 @@ discrete transform and proves the product formula with its controlled phases, an
 rows of the [v0.1 ledger](quantum-information.md#ledger) are proved. Observations QI01–QI08,
 including the defaults of v0.1, are in the [notes](quantum-information-notes.md).
 
+## Quantum Statistical Mechanics
+
+Topic 9 ([issue #201](https://github.com/x-oai/ProjectAinos/issues/201)) works in
+`QuantumStatisticalMechanics/`, on the finite layer of Topic 7, with two shared modules that
+import only Mathlib. `SmoothGeometry.Euclidean.SphereInvariance` proves the surface measure of
+the unit sphere of a finite-dimensional real inner product space invariant under every linear
+isometry, normalizes it, and computes its second moments `∫ xₐ x_b = δ_{ab}/d`.
+`SpecialFunctions.TimeAverage` proves that the Cesàro average of `e^{iωt}` tends to `[ω = 0]`.
+`Ensembles` writes the functions of a Hermitian matrix in its eigenbasis and proves the
+microcanonical state `P_I/D` and the Gibbs state `e^{-βH}/Z` stationary density matrices.
+`Typicality` parametrizes the unit vectors of a shell by an isometry from `ℂ^D`, proves that the
+mean of `|ψ⟩⟨ψ|` under the uniform law is `P_I/D`, and derives the typicality bound `ε/δ` from
+Markov's inequality. `Equilibration` proves that the Cesàro time average of a state is its
+dephasing `∑ₓ P_x ρ P_x`, with the three-level degeneracy test. `Spins` builds `k + M`
+noninteracting two-level sites, reuses the counting of Topic 6 for the hypergeometric law of the
+block count, proves its variance and the concentration bound `k/(4a²)`, applies typicality, and
+gives the stationary nonequilibrium configuration. `BlockMarginal` computes the block marginal of
+the sector state and proves its convergence to the product Gibbs state as `m/M → ν`. All 5 rows
+of the [v0.1 ledger](quantum-statistical-mechanics.md#ledger) are proved. Observations
+QSM01–QSM07, including the defaults of v0.1, are in the
+[notes](quantum-statistical-mechanics-notes.md).
+
 ## Quantum Field Theory Prototype
 
 `QuantumFieldTheory/SmearedField` defines a Hermitian scalar smeared field on a common dense invariant domain, proves closability of its operators, and proves positivity of finite sums of vacuum words. It is an initial part of Gate A of [issue #46](https://github.com/MGYamada/ProjectAinos/issues/46).

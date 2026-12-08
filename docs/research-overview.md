@@ -269,7 +269,17 @@ For complementary background on equilibrium typicality, see
 For phase volume, ensembles, and the ideal gas, see
 [Landau and Lifshitz, *Statistical Physics*, Vol. 5, Part 1, Chs. I and III–IV](https://shop.elsevier.com/books/course-of-theoretical-physics/landau/978-0-08-023039-9).
 
-The research plan continues with [Topics 7–10](../README.md#7-quantum-mechanics-sakurai-20).
+## Quantum mechanics
+
+Topic 7 follows the provisional plan after Sakurai and Napolitano. [Research plan (issue #200)](https://github.com/x-oai/ProjectAinos/issues/200)
+
+The four initial targets of the plan are proved for finite systems: states and their purity,
+measurements and the two pictures of the dynamics, the qubit ray space in an affine chart with
+the Fubini–Study Poisson structure, and spin one-half with the covering `SU(2) → SO(3)`, two
+spins and the trace obstruction to a finite canonical commutation relation.
+[Guide and v0.1 ledger](quantum-mechanics.md#ledger) · [Formalization notes](quantum-mechanics-notes.md)
+
+The research plan continues with [Topics 8–10](../README.md#8-quantum-field-theory-weinberg-20).
 
 ## Shared smooth algebra and geometry
 

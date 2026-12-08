@@ -1418,6 +1418,28 @@ bridge to Topic 1 are later milestones. Observations SM01–SM16 are in the
 [notes](statistical-mechanics-notes.md); SM16 records the answers to the open questions of the
 plan, whose six defaults were accepted on 2026-12-08.
 
+## Quantum Mechanics
+
+Topic 7 ([issue #200](https://github.com/x-oai/ProjectAinos/issues/200)) works in
+`QuantumMechanics/Finite/`. `State` identifies the states of `Mₙ(ℂ)` with density matrices
+and proves that a state is extreme exactly when its density matrix has rank one;
+`QubitBridge` specializes this to the prototype's qubit states, whose extreme points are the
+vector states. `Spectral` builds the spectral projections of a Hermitian matrix, indexed by its
+distinct eigenvalues, and the spectral formula for its exponential. `Measurement` proves Born
+normalization, the expectation as a spectral sum and the Lüders update for outcomes of
+positive probability, with its failure at probability zero. `Dynamics` proves that
+`exp(−itH/ħ)` is a differentiable one-parameter unitary group and that the Schrödinger and
+Heisenberg pictures agree; `Examples` checks the precessing spin, a stationary eigenstate and
+a zero-probability outcome. `ProjectiveChart` puts the Fubini–Study Poisson structure
+`{x, y} = (1 + x² + y²)²/(2ħ)` on the free C∞-ring of the affine chart of `ℂP¹`, proves
+`{f_A, f_B} = f_{[A,B]/(iħ)}` and that the projected Schrödinger flow is Hamiltonian, and
+checks the transition to the second chart. `SpinRotation` proves that `SU(2) → SO(3)` is a
+surjective homomorphism with kernel `{±1}`, through Mathlib's Cartan–Dieudonné theorem.
+`TwoSpin` gives the singlet–triplet decomposition and `S² = 2ħ² P_triplet`, and `Commutator`
+the trace obstruction to `[X, P] = iħ`. All 4 rows of the
+[v0.1 ledger](quantum-mechanics.md#ledger) are proved. Observations QM01–QM09, including the
+defaults of v0.1, are in the [notes](quantum-mechanics-notes.md).
+
 ## Quantum Field Theory Prototype
 
 `QuantumFieldTheory/SmearedField` defines a Hermitian scalar smeared field on a common dense invariant domain, proves closability of its operators, and proves positivity of finite sums of vacuum words. It is an initial part of Gate A of [issue #46](https://github.com/MGYamada/ProjectAinos/issues/46).

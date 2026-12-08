@@ -1483,6 +1483,26 @@ of the [v0.1 ledger](quantum-statistical-mechanics.md#ledger) are proved. Observ
 QSM01–QSM07, including the defaults of v0.1, are in the
 [notes](quantum-statistical-mechanics-notes.md).
 
+## Quantum Field Theory
+
+Topic 8 ([issue #46](https://github.com/x-oai/ProjectAinos/issues/46)) works in
+`QuantumFieldTheory/FreeField/` and `QuantumFieldTheory/Lattice/`. `TwoPoint` writes the Fourier
+transform `∫ e^{i p·x} f(x) d⁴x` as Mathlib's transform after two linear changes of variables,
+restricts it continuously to `L²` of the mass shell measure of Topic 3, and defines the two-point
+function as the inner product of the restrictions. `Covariance` proves the invariance under
+translations and orthochronous Lorentz transformations from the invariance of the shell measure,
+the spectral condition, and the Klein–Gordon equation through the Fourier transform of
+derivatives. `Locality` proves that the commutator of real tests is odd under time reversal, by
+the conjugation symmetry of real Fourier transforms and the parity of the shell, and derives the
+commutation of tests invariant under a common time reflection. `OneParticle` proves the
+two-point function a positive kernel of the imported `YM` code, adds the uniqueness of its
+realisations up to unitary equivalence, and identifies the one-particle space with unitary
+translations and Lorentz transformations. `Lattice.ReflectionPositivity` proves the reflection
+positivity of `A⁻¹` by harmonic extension and applies it to `m² − Δ + K` on `ZMod (2N) × S`.
+Rows 8A, 8B, 8D and 8E of the [v0.1 ledger](quantum-field-theory.md#ledger) are proved, and row
+8C is closed with a stated remainder. Observations QFT01–QFT07, including the defaults of v0.1,
+are in the [notes](quantum-field-theory-notes.md).
+
 ## Quantum Field Theory Prototype
 
 `QuantumFieldTheory/SmearedField` defines a Hermitian scalar smeared field on a common dense invariant domain, proves closability of its operators, and proves positivity of finite sums of vacuum words. It is an initial part of Gate A of [issue #46](https://github.com/MGYamada/ProjectAinos/issues/46).

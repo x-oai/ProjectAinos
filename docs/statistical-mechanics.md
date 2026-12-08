@@ -275,5 +275,6 @@ The plan's later milestones are not started:
 - **6.6 (M5):** the ideal-gas entropy from phase volume, thermodynamic limits, and the
   comparison with the entropy and adiabatic order of Topic 1 on matched composition sectors.
 
-The open questions of §6 of the plan, and the defaults this version adopts, are recorded in
-[SM16](statistical-mechanics-notes.md#sm16-the-open-questions-of-the-plan-and-the-defaults-of-v01).
+The open questions of §6 of the plan were settled on 2026-12-08: the six defaults recorded in
+[SM16](statistical-mechanics-notes.md#sm16-the-open-questions-of-the-plan-and-the-defaults-of-v01)
+are accepted, and M4 and M5 are stated under them.

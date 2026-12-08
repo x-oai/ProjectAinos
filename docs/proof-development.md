@@ -1414,9 +1414,9 @@ nonergodic, reversible and recurrent, and Gibbs-versus-Boltzmann models, with Lo
 reversal as a general theorem. `Oscillator` makes the harmonic oscillator the Hamiltonian
 instance of the microcanonical construction. All 11 rows of the
 [v0.1 ledger](statistical-mechanics.md#ledger) are proved; the canonical ensemble and the
-bridge to Topic 1 are later milestones. Observations SM01–SM16, including the defaults for
-the open questions of the plan, are in the
-[notes](statistical-mechanics-notes.md).
+bridge to Topic 1 are later milestones. Observations SM01–SM16 are in the
+[notes](statistical-mechanics-notes.md); SM16 records the answers to the open questions of the
+plan, whose six defaults were accepted on 2026-12-08.
 
 ## Quantum Field Theory Prototype
 

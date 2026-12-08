@@ -258,7 +258,9 @@ file applies the bound of statement D to the oscillator ensemble.
 ## SM16. The open questions of the plan and the defaults of v0.1
 
 **Observation.** Section 6 of the plan leaves six questions open. v0.1 had to take a position
-on each to state anything; the positions below are defaults, to be confirmed or replaced.
+on each to state anything; the positions below were proposed as defaults, to be confirmed or
+replaced. On 2026-12-08 the owner of the plan accepted all six. They are now the readings
+under which the later milestones M4 and M5 are stated.
 
 **Interface decision.**
 
@@ -285,4 +287,4 @@ on each to state anything; the positions below are defaults, to be confirmed or 
    microcanonical measure of a large product system on a small subsystem (M4). Large
    deviations and ensemble equivalence for interacting systems come later.
 
-**Proof status.** Decisions only; nothing beyond v0.1 is proved.
+**Proof status.** Decisions only, accepted on 2026-12-08; nothing beyond v0.1 is proved.

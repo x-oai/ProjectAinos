@@ -60,6 +60,10 @@ website:
         contents:
           - statistical-mechanics.qmd
           - statistical-mechanics-notes.qmd
+      - section: Quantum mechanics
+        contents:
+          - quantum-mechanics.qmd
+          - quantum-mechanics-notes.qmd
       - section: Quantum prototypes
         contents:
           - quantum-mechanics-prototype.qmd

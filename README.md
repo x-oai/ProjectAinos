@@ -56,7 +56,16 @@ entropy. [Guide and v0.1 ledger](docs/statistical-mechanics.md#ledger) ·
 Starting from the qubit prototype, the program develops states, observables, Born
 probabilities, and unitary dynamics for finite systems. It then follows Sakurai and
 Napolitano through angular momentum and symmetry, approximation methods, scattering,
-identical particles, and relativistic wave equations. [Provisional plan (#200)](https://github.com/x-oai/ProjectAinos/issues/200)
+identical particles, and relativistic wave equations. For v0.1 the Lean library proves the
+four initial targets of the plan for finite systems. A state of a full matrix algebra has a
+unique density matrix, and it is pure exactly when that matrix has rank one. Born
+probabilities are normalized, the state update holds for outcomes of positive probability,
+and the Schrödinger and Heisenberg pictures agree. In an affine chart of the qubit ray
+space, the Fubini–Study Poisson bracket of expectations is the expectation of the
+commutator, and the projected Schrödinger flow is Hamiltonian. `SU(2)` covers `SO(3)` with
+kernel `{±1}`, two spins split into a singlet and a triplet, and the trace forbids a finite
+canonical commutation relation. [Guide and v0.1 ledger](docs/quantum-mechanics.md#ledger) ·
+[Provisional plan (#200)](https://github.com/x-oai/ProjectAinos/issues/200)
 
 ### 8. Quantum field theory (Weinberg 2.0)
 

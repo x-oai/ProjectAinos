@@ -189,5 +189,6 @@ The plan's later parts are not started:
   the comparison with Topic 1.
 - **Follow-up milestone:** the ideal Bose and Fermi gases.
 
-The defaults that version 0.1 adopts for the choices the plan leaves open are recorded in
+The defaults that version 0.1 adopts for the choices the plan leaves open, accepted on
+2026-12-08, are recorded in
 [QSM07](quantum-statistical-mechanics-notes.md#qsm07-the-defaults-of-v01).

@@ -181,5 +181,6 @@ The plan's later parts are not started:
 - **7.4–7.8:** Wigner's theorem and antiunitary symmetries, approximation methods, scattering,
   identical particles and relativistic wave equations.
 
-The defaults that version 0.1 adopts for the choices the plan leaves open are recorded in
+The defaults that version 0.1 adopts for the choices the plan leaves open, accepted on
+2026-12-08, are recorded in
 [QM09](quantum-mechanics-notes.md#qm09-the-defaults-of-v01).

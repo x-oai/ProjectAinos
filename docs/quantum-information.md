@@ -161,5 +161,6 @@ The plan's later parts are not started:
 - **10.4–10.6:** trace distance and fidelity, the Knill–Laflamme criterion, stabilizer codes and
   fault tolerance, and entropy and communication.
 
-The defaults that version 0.1 adopts for the choices the plan leaves open are recorded in
+The defaults that version 0.1 adopts for the choices the plan leaves open, accepted on
+2026-12-08, are recorded in
 [QI08](quantum-information-notes.md#qi08-the-defaults-of-v01).

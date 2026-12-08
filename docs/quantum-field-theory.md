@@ -197,5 +197,6 @@ The plan's later parts are not started:
 - **Gates C–F and 8.2–8.4:** interacting constructive models, the Yang–Mills audit, and the
   Weinberg chapters.
 
-The defaults that version 0.1 adopts for the choices the plan leaves open are recorded in
+The defaults that version 0.1 adopts for the choices the plan leaves open, accepted on
+2026-12-08, are recorded in
 [QFT07](quantum-field-theory-notes.md#qft07-the-defaults-of-v01).

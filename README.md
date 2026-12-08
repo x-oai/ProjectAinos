@@ -19,7 +19,8 @@ advanced targets in each plan belong to later milestones.
 The milestone's Lean requirement is met. Each of Topics 6–10 has a guide with a
 v0.1 ledger, and 29 of the 30 ledger rows are proved. The remaining row, general
 locality of the free field (8C), is closed with a stated remainder. The defaults
-for the open interface choices are recorded at the end of each topic's notes.
+for the open interface choices, accepted on 2026-12-08, are recorded at the end
+of each topic's notes.
 
 ## Table of Contents
 

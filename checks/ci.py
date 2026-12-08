@@ -11,10 +11,12 @@ from tempfile import TemporaryDirectory
 
 SUBJECTS = {
     "thermodynamics": ("Thermodynamics",),
-    "mechanics": ("Mechanics", "SmoothAlgebra", "Variational", "StatisticalMechanics"),
+    "mechanics": (
+        "Mechanics", "SmoothAlgebra", "Variational", "StatisticalMechanics", "QuantumMechanics",
+    ),
     "classical-fields": (
         "SpecialRelativity", "Electrodynamics", "GeneralRelativity", "SmoothGeometry",
-        "SpecialFunctions", "External", "Integrations", "QuantumMechanics", "QuantumFieldTheory",
+        "SpecialFunctions", "External", "Integrations", "QuantumFieldTheory",
     ),
 }
 FAMILY_OWNERS = {family: subject for subject, families in SUBJECTS.items() for family in families}

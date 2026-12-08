@@ -390,6 +390,16 @@ public import ProjectAinos.Mechanics.TwoBody.Collisions
 public import ProjectAinos.Mechanics.TwoBody.Kinematics
 public import ProjectAinos.QuantumFieldTheory.LocalityExamples
 public import ProjectAinos.QuantumFieldTheory.SmearedField
+public import ProjectAinos.QuantumMechanics.Finite.Commutator
+public import ProjectAinos.QuantumMechanics.Finite.Dynamics
+public import ProjectAinos.QuantumMechanics.Finite.Examples
+public import ProjectAinos.QuantumMechanics.Finite.Measurement
+public import ProjectAinos.QuantumMechanics.Finite.ProjectiveChart
+public import ProjectAinos.QuantumMechanics.Finite.QubitBridge
+public import ProjectAinos.QuantumMechanics.Finite.Spectral
+public import ProjectAinos.QuantumMechanics.Finite.SpinRotation
+public import ProjectAinos.QuantumMechanics.Finite.State
+public import ProjectAinos.QuantumMechanics.Finite.TwoSpin
 public import ProjectAinos.QuantumMechanics.Pauli
 public import ProjectAinos.QuantumMechanics.Qubit
 public import ProjectAinos.SmoothAlgebra.Basic

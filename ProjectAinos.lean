@@ -388,6 +388,11 @@ public import ProjectAinos.Mechanics.TotalTimeDerivative
 public import ProjectAinos.Mechanics.TurningPoint
 public import ProjectAinos.Mechanics.TwoBody.Collisions
 public import ProjectAinos.Mechanics.TwoBody.Kinematics
+public import ProjectAinos.QuantumFieldTheory.FreeField.Covariance
+public import ProjectAinos.QuantumFieldTheory.FreeField.Locality
+public import ProjectAinos.QuantumFieldTheory.FreeField.OneParticle
+public import ProjectAinos.QuantumFieldTheory.FreeField.TwoPoint
+public import ProjectAinos.QuantumFieldTheory.Lattice.ReflectionPositivity
 public import ProjectAinos.QuantumFieldTheory.LocalityExamples
 public import ProjectAinos.QuantumFieldTheory.SmearedField
 public import ProjectAinos.QuantumInformation.BernsteinVazirani

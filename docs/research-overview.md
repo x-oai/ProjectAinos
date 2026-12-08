@@ -226,7 +226,7 @@ velocity perturbations with two independent time solutions.
 
 Topic 6 follows the provisional Boltzmannian typicality plan. [Research plan (issue #55)](https://github.com/MGYamada/ProjectAinos/issues/55)
 
-The v0.1 statements A–F and the finite models of the plan are proved. [Guide and v0.1 ledger](statistical-mechanics.md#ledger) · [Formalization notes](statistical-mechanics-notes.md)
+The v0.1 statements A–F and the finite models of the plan are proved, and the six open questions of the plan are settled as recorded in SM16. [Guide and v0.1 ledger](statistical-mechanics.md#ledger) · [Formalization notes](statistical-mechanics-notes.md)
 
 1. **Hamiltonian phase volume and microcanonical conditioning.** Construct invariant
    measures on finite energy windows, then extend conditioning to conserved quantities,
